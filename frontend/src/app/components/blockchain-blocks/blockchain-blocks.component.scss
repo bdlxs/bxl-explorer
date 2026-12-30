@@ -292,11 +292,11 @@
   z-index: -1;
 }
 .mined-block:not(.placeholder-block) {
-  &::after { background-color: #297367; }
-  &::before { background-color: #205a54; }
-}
-.mined-block.randomx {
   &::after { background-color: #cc6651; }
   &::before { background-color: #973b35; }
+}
+.mined-block.randomx {
+  &::after { background-color: #297367; }
+  &::before { background-color: #205a54; }
 }
 .block-algorithm { font-size: .625rem; }

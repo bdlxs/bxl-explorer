@@ -26,5 +26,5 @@ export function blockAlgorithm(height: number, version: number): 'SHA-256d' | 'R
 }
 
 export function blockColors(height: number, version: number): [string, string] {
-  return blockAlgorithm(height, version) === 'RandomX' ? ['#c8463f', '#ff7a59'] : ['#237d74', '#2a9f93'];
+  return blockAlgorithm(height, version) === 'RandomX' ? ['#237d74', '#2a9f93'] : ['#c8463f', '#ff7a59'];
 }
