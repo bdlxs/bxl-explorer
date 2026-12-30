@@ -133,7 +133,7 @@ export class MiningService {
         lastEstimatedHashrate3d: (poolStat.estimatedHashrate ?? 0) / hashrateDivider,
         lastEstimatedHashrate1w: (poolStat.estimatedHashrate ?? 0) / hashrateDivider,
         emptyBlockRatio: (poolStat.emptyBlocks / poolStat.blockCount * 100).toFixed(2),
-        logo: `/resources/mining-pools/` + poolStat.slug + '.svg?2',
+        logo: `/resources/mining-pools/` + poolStat.slug + '.svg?3',
         ...poolStat
       };
     });

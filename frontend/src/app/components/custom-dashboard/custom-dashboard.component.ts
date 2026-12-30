@@ -216,7 +216,7 @@ export class CustomDashboardComponent implements OnInit, OnDestroy, AfterViewIni
             for (const block of blocks) {
               // @ts-ignore: Need to add an extra field for the template
               block.extras.pool.logo = `/resources/mining-pools/` +
-                block.extras.pool.slug + '.svg?2';
+                block.extras.pool.slug + '.svg?3';
             }
           }
           return of(blocks.slice(0, 6));
