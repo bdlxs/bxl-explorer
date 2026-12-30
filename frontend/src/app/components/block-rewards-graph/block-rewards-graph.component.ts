@@ -10,8 +10,6 @@ import { download, formatterXAxis } from '@app/shared/graphs.utils';
 import { MiningService } from '@app/services/mining.service';
 import { StorageService } from '@app/services/storage.service';
 import { ActivatedRoute } from '@angular/router';
-import { FiatShortenerPipe } from '@app/shared/pipes/fiat-shortener.pipe';
-import { FiatCurrencyPipe } from '@app/shared/pipes/fiat-currency.pipe';
 import { StateService } from '@app/services/state.service';
 
 @Component({
@@ -47,7 +45,6 @@ export class BlockRewardsGraphComponent implements OnInit {
   timespan = '';
   chartInstance: any = undefined;
 
-  currency: string;
 
   constructor(
     @Inject(LOCALE_ID) public locale: string,
@@ -58,15 +55,12 @@ export class BlockRewardsGraphComponent implements OnInit {
     private storageService: StorageService,
     public stateService: StateService,
     private route: ActivatedRoute,
-    private fiatShortenerPipe: FiatShortenerPipe,
-    private fiatCurrencyPipe: FiatCurrencyPipe,
   ) {
-    this.currency = 'USD';
   }
 
   ngOnInit(): void {
     this.seoService.setTitle($localize`:@@8ba8fe810458280a83df7fdf4c614dfc1a826445:Block Rewards`);
-    this.seoService.setDescription($localize`:@@meta.description.bitcoin.graphs.block-rewards:See Bitcoin block rewards in BTC and USD visualized over time. Block rewards are the total funds miners earn from the block subsidy and fees.`);
+    this.seoService.setDescription($localize`:@@meta.description.bitcoin.graphs.block-rewards:See miners’ block rewards in BXL over time, including the block subsidy and fees.`);
     this.miningWindowPreference = this.miningService.getDefaultTimespan('3m');
     this.radioGroupForm = this.formBuilder.group({ dateSpan: this.miningWindowPreference });
     this.radioGroupForm.controls.dateSpan.setValue(this.miningWindowPreference);
@@ -91,7 +85,6 @@ export class BlockRewardsGraphComponent implements OnInit {
               tap((response) => {
                 this.prepareChartOptions({
                   blockRewards: response.body.map(val => [val.timestamp * 1000, val.avgRewards / 100000000, val.avgHeight]),
-                  blockRewardsFiat: response.body.filter(val => val[this.currency] > 0).map(val => [val.timestamp * 1000, val.avgRewards / 100000000 * val[this.currency], val.avgHeight]),
                 });
                 this.isLoading = false;
               }),
@@ -164,9 +157,7 @@ export class BlockRewardsGraphComponent implements OnInit {
 
           for (const tick of data) {
             if (tick.seriesIndex === 0) {
-              tooltip += `${tick.marker} ${tick.seriesName}: ${formatNumber(tick.data[1], this.locale, '1.3-3')} BTC<br>`;
-            } else if (tick.seriesIndex === 1) {
-              tooltip += `${tick.marker} ${tick.seriesName}: ${this.fiatCurrencyPipe.transform(tick.data[1], null, this.currency)}<br>`;
+              tooltip += `${tick.marker} ${tick.seriesName}: ${formatNumber(tick.data[1], this.locale, '1.3-3')} BXL<br>`;
             }
           }
 
@@ -185,15 +176,7 @@ export class BlockRewardsGraphComponent implements OnInit {
       legend: data.blockRewards.length === 0 ? undefined : {
         data: [
           {
-            name: 'Rewards BTC',
-            inactiveColor: 'rgb(110, 112, 121)',
-            textStyle: {
-              color: 'white',
-            },
-            icon: 'roundRect',
-          },
-          {
-            name: 'Rewards ' + this.currency,
+            name: 'Rewards BXL',
             inactiveColor: 'rgb(110, 112, 121)',
             textStyle: {
               color: 'white',
@@ -208,7 +191,7 @@ export class BlockRewardsGraphComponent implements OnInit {
           axisLabel: {
             color: 'rgb(110, 112, 121)',
             formatter: (val) => {
-              return `${val} BTC`;
+              return `${val} BXL`;
             }
           },
           min: (value) => {
@@ -225,53 +208,17 @@ export class BlockRewardsGraphComponent implements OnInit {
             }
           },
         },
-        {
-          min: (value) => {
-            return Math.round(value.min * (1.0 - scaleFactor) * 10) / 10;
-          },
-          max: (value) => {
-            return Math.round(value.max * (1.0 + scaleFactor) * 10) / 10;
-          },
-          type: 'value',
-          position: 'right',
-          axisLabel: {
-            color: 'rgb(110, 112, 121)',
-            formatter: function(val) {
-              return this.fiatShortenerPipe.transform(val, null, this.currency);
-            }.bind(this)
-          },
-          splitLine: {
-            show: false,
-          },
-        },
       ],
       series: data.blockRewards.length === 0 ? undefined : [
         {
           legendHoverLink: false,
           zlevel: 0,
           yAxisIndex: 0,
-          name: 'Rewards BTC',
+          name: 'Rewards BXL',
           data: data.blockRewards,
           type: 'line',
           smooth: 0.25,
           symbol: 'none',
-        },
-        {
-          legendHoverLink: false,
-          zlevel: 1,
-          yAxisIndex: 1,
-          name: 'Rewards ' + this.currency,
-          data: data.blockRewardsFiat,
-          type: 'line',
-          smooth: 0.25,
-          symbol: 'none',
-          lineStyle: {
-            width: 2,
-            opacity: 0.75,
-          },
-          areaStyle: {
-            opacity: 0.05,
-          }
         },
       ],
       dataZoom: data.blockRewards.length === 0 ? undefined : [{

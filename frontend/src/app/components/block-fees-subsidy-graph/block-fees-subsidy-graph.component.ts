@@ -1,3 +1,4 @@
+import { blockSubsidy } from '@app/bxl';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Inject, Input, LOCALE_ID, NgZone, OnInit } from '@angular/core';
 import { EChartsOption } from '@app/graphs/echarts';
 import { Observable } from 'rxjs';
@@ -8,8 +9,6 @@ import { formatNumber } from '@angular/common';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { download, formatterXAxis } from '@app/shared/graphs.utils';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FiatShortenerPipe } from '@app/shared/pipes/fiat-shortener.pipe';
-import { FiatCurrencyPipe } from '@app/shared/pipes/fiat-currency.pipe';
 import { StateService } from '@app/services/state.service';
 import { MiningService } from '@app/services/mining.service';
 import { StorageService } from '@app/services/storage.service';
@@ -44,16 +43,22 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
 
   statsObservable$: Observable<any>;
   data: any;
-  subsidies: { [key: number]: number } = {};
   isLoading = true;
   formatNumber = formatNumber;
   timespan = '';
   chartInstance: any = undefined;
-  displayMode: 'normal' | 'fiat' | 'percentage' = 'normal';
+  private seriesLabel(name: string): string {
+    const label = name.startsWith('Subsidy')
+      ? $localize`:@@bxl.rewardSeries:Reward`
+      : $localize`:@@bxl.feesSeries:Fees`;
+    return name.endsWith('(%)') ? `${label} (%)` : label;
+  }
+
+  displayMode: 'normal' | 'percentage' = 'normal';
   updateZoom = false;
   zoomSpan = 100;
   zoomTimeSpan = '';
-  legend: { mode: 'normal' | 'fiat' | 'percentage', subsidy: boolean, fees: boolean } = { mode: 'normal', subsidy: true, fees: true };
+  legend: { mode: 'normal' | 'percentage', subsidy: boolean, fees: boolean } = { mode: 'normal', subsidy: true, fees: true };
 
   constructor(
     @Inject(LOCALE_ID) public locale: string,
@@ -66,19 +71,16 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private zone: NgZone,
-    private fiatShortenerPipe: FiatShortenerPipe,
-    private fiatCurrencyPipe: FiatCurrencyPipe,
     private cd: ChangeDetectorRef,
   ) {
     this.radioGroupForm = this.formBuilder.group({ dateSpan: '1y' });
     this.radioGroupForm.controls.dateSpan.setValue('1y');
 
-    this.subsidies = this.initSubsidies();
   }
 
   ngOnInit(): void {
     this.seoService.setTitle($localize`:@@41545303ec98792b738d6237adbd1f3b54a22196:Block Fees Vs Subsidy`);
-    this.seoService.setDescription($localize`:@@meta.description.bitcoin.graphs.block-fees-subsidy:See the mining fees earned per Bitcoin block compared to the Bitcoin block subsidy, visualized in BTC and USD over time.`);
+    this.seoService.setDescription($localize`:@@meta.description.bitcoin.graphs.block-fees-subsidy:Compare mining fees and block subsidies in BXL over time.`);
 
     this.miningWindowPreference = this.miningService.getDefaultTimespan('24h');
     this.radioGroupForm = this.formBuilder.group({ dateSpan: this.miningWindowPreference });
@@ -89,7 +91,7 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
       if (!this.legend) {
         this.legend = { mode: 'normal', subsidy: true, fees: true };
       }
-      this.displayMode = this.legend.mode;
+      this.displayMode = this.legend.mode === 'percentage' ? 'percentage' : 'normal';
     } catch (e) {
       this.storageService.removeItem('fees_subsidy_legend');
     }
@@ -117,11 +119,9 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
                   timestamp: response.body.map(val => val.timestamp * 1000),
                   blockHeight: response.body.map(val => val.avgHeight),
                   blockFees: response.body.map(val => val.avgFees / 100_000_000),
-                  blockFeesFiat: response.body.filter(val => val['USD'] > 0).map(val => val.avgFees / 100_000_000 * val['USD']),
-                  blockFeesPercent: response.body.map(val => val.avgFees / (val.avgFees + this.subsidyAt(val.avgHeight)) * 100),
+                  blockFeesPercent: response.body.map(val => val.avgFees / (val.avgFees + this.subsidyAt(val.avgHeight) || 1) * 100),
                   blockSubsidy: response.body.map(val => this.subsidyAt(val.avgHeight) / 100_000_000),
-                  blockSubsidyFiat: response.body.filter(val => val['USD'] > 0).map(val => this.subsidyAt(val.avgHeight) / 100_000_000 * val['USD']),
-                  blockSubsidyPercent: response.body.map(val => this.subsidyAt(val.avgHeight) / (val.avgFees + this.subsidyAt(val.avgHeight)) * 100),
+                  blockSubsidyPercent: response.body.map(val => this.subsidyAt(val.avgHeight) / (val.avgFees + this.subsidyAt(val.avgHeight) || 1) * 100),
                 };
 
                 this.prepareChartOptions();
@@ -186,13 +186,11 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
           let tooltip = `<b style="color: white; margin-left: 2px">${formatterXAxis(this.locale, this.zoomTimeSpan, parseInt(this.data.timestamp[data[0].dataIndex], 10))}</b><br>`;
           for (let i = data.length - 1; i >= 0; i--) {
             const tick = data[i];
-            tooltip += `${tick.marker} ${tick.seriesName.split(' ')[0]}: `;
-            if (this.displayMode === 'normal') {tooltip += `${formatNumber(tick.data, this.locale, '1.0-3')} BTC<br>`;}
-            else if (this.displayMode === 'fiat') {tooltip += `${this.fiatCurrencyPipe.transform(tick.data, null, 'USD') }<br>`;}
+            tooltip += `${tick.marker} ${this.seriesLabel(tick.seriesName.split(' ')[0])}: `;
+            if (this.displayMode === 'normal') {tooltip += `${formatNumber(tick.data, this.locale, '1.0-3')} BXL<br>`;}
             else {tooltip += `${formatNumber(tick.data, this.locale, '1.0-2')}%<br>`;}
           }
-          if (this.displayMode === 'normal') {tooltip += `<div style="margin-left: 2px">${formatNumber(data.reduce((acc, val) => acc + val.data, 0), this.locale, '1.0-3')} BTC</div>`;}
-          else if (this.displayMode === 'fiat') {tooltip += `<div style="margin-left: 2px">${this.fiatCurrencyPipe.transform(data.reduce((acc, val) => acc + val.data, 0), null, 'USD')}</div>`;}
+          if (this.displayMode === 'normal') {tooltip += `<div style="margin-left: 2px">${formatNumber(data.reduce((acc, val) => acc + val.data, 0), this.locale, '1.0-3')} BXL</div>`;}
           if (['24h', '3d'].includes(this.zoomTimeSpan)) {
             tooltip += `<small>` + $localize`At block ${'<b style="color: white; margin-left: 2px">' + data[0].axisValue}` + `</small>`;
           } else {
@@ -233,6 +231,7 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
         }
       ],
       legend: this.data.blockFees.length === 0 ? undefined : {
+        formatter: name => this.seriesLabel(name),
         data: [
           {
             name: 'Subsidy',
@@ -244,22 +243,6 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
           },
           {
             name: 'Fees',
-            inactiveColor: 'var(--grey)',
-            textStyle: {
-              color: 'white',
-            },
-            icon: 'roundRect',
-          },
-          {
-            name: 'Subsidy (USD)',
-            inactiveColor: 'var(--grey)',
-            textStyle: {
-              color: 'white',
-            },
-            icon: 'roundRect',
-          },
-          {
-            name: 'Fees (USD)',
             inactiveColor: 'var(--grey)',
             textStyle: {
               color: 'white',
@@ -284,8 +267,6 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
           },
         ],
         selected: {
-          'Subsidy (USD)': this.displayMode === 'fiat' && this.legend.subsidy,
-          'Fees (USD)': this.displayMode === 'fiat' && this.legend.fees,
           'Subsidy': this.displayMode === 'normal' && this.legend.subsidy,
           'Fees': this.displayMode === 'normal' && this.legend.fees,
           'Subsidy (%)': this.displayMode === 'percentage' && this.legend.subsidy,
@@ -298,7 +279,7 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
           axisLabel: {
             color: 'var(--grey)',
             formatter: (val) => {
-              return `${val}${this.displayMode === 'percentage' ? '%' : ' BTC'}`;
+              return `${val}${this.displayMode === 'percentage' ? '%' : ' BXL'}`;
             }
           },
           min: 0,
@@ -313,19 +294,6 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
               color: 'var(--transparent-fg)',
               opacity: 0.25,
             }
-          },
-        },
-        {
-          type: 'value',
-          position: 'right',
-          axisLabel: {
-            color: 'var(--grey)',
-            formatter: function(val) {
-              return this.fiatShortenerPipe.transform(val, null, 'USD');
-            }.bind(this)
-          },
-          splitLine: {
-            show: false,
           },
         },
       ],
@@ -345,22 +313,6 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
           barWidth: '90%',
           stack: 'total',
           data: this.data.blockFees,
-        },
-        {
-          name: 'Subsidy (USD)',
-          yAxisIndex: 1,
-          type: 'bar',
-          barWidth: '90%',
-          stack: 'total',
-          data: this.data.blockSubsidyFiat,
-        },
-        {
-          name: 'Fees (USD)',
-          yAxisIndex: 1,
-          type: 'bar',
-          barWidth: '90%',
-          stack: 'total',
-          data: this.data.blockFeesFiat,
         },
         {
           name: 'Subsidy (%)',
@@ -412,10 +364,8 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
         return;
       }
 
-      let mode: 'normal' | 'fiat' | 'percentage';
-      if (params.name.includes('USD')) {
-        mode = 'fiat';
-      } else if (params.name.includes('%')) {
+      let mode: 'normal' | 'percentage';
+      if (params.name.includes('%')) {
         mode = 'percentage';
       } else {
         mode = 'normal';
@@ -424,8 +374,8 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
       const switchingMode = params.selected[params.name];
 
       this.legend.mode = mode;
-      this.legend.fees = switchingMode || params.selected['Fees'] || params.selected['Fees (%)'] || params.selected['Fees (USD)'];
-      this.legend.subsidy = switchingMode || params.selected['Subsidy'] || params.selected['Subsidy (%)'] || params.selected['Subsidy (USD)'];
+      this.legend.fees = switchingMode || params.selected['Fees'] || params.selected['Fees (%)'];
+      this.legend.subsidy = switchingMode || params.selected['Subsidy'] || params.selected['Subsidy (%)'];
       this.storageService.setValue('fees_subsidy_legend', JSON.stringify(this.legend));
 
       if (this.displayMode === mode) {
@@ -436,8 +386,6 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
         this.displayMode = mode;
         this.chartInstance.dispatchAction({ type: this.displayMode === 'normal' ? 'legendSelect' : 'legendUnSelect', name: 'Subsidy' });
         this.chartInstance.dispatchAction({ type: this.displayMode === 'normal' ? 'legendSelect' : 'legendUnSelect', name: 'Fees' });
-        this.chartInstance.dispatchAction({ type: this.displayMode === 'fiat' ? 'legendSelect' : 'legendUnSelect', name: 'Subsidy (USD)' });
-        this.chartInstance.dispatchAction({ type: this.displayMode === 'fiat' ? 'legendSelect' : 'legendUnSelect', name: 'Fees (USD)' });
         this.chartInstance.dispatchAction({ type: this.displayMode === 'percentage' ? 'legendSelect' : 'legendUnSelect', name: 'Subsidy (%)' });
         this.chartInstance.dispatchAction({ type: this.displayMode === 'percentage' ? 'legendSelect' : 'legendUnSelect', name: 'Fees (%)' });
       }
@@ -476,18 +424,8 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
     return (window.innerWidth <= 767.98);
   }
 
-  initSubsidies(): { [key: number]: number } {
-    let blockReward = 50 * 100_000_000;
-    const subsidies = {};
-    for (let i = 0; i <= 33; i++) {
-      subsidies[i] = blockReward;
-      blockReward = Math.floor(blockReward / 2);
-    }
-    return subsidies;
-  }
-
   subsidyAt(height: number): number {
-    return this.subsidies[Math.floor(Math.min(height / 210000, 33))];
+    return blockSubsidy(Math.floor(height));
   }
 
   onZoom() {
@@ -510,17 +448,13 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
         this.data.timestamp.splice(startIndex, endIndex - startIndex, ...response.body.map(val => val.timestamp * 1000));
         this.data.blockHeight.splice(startIndex, endIndex - startIndex, ...response.body.map(val => val.avgHeight));
         this.data.blockFees.splice(startIndex, endIndex - startIndex, ...response.body.map(val => val.avgFees / 100_000_000));
-        this.data.blockFeesFiat.splice(startIndex, endIndex - startIndex, ...response.body.filter(val => val['USD'] > 0).map(val => val.avgFees / 100_000_000 * val['USD']));
-        this.data.blockFeesPercent.splice(startIndex, endIndex - startIndex, ...response.body.map(val => val.avgFees / (val.avgFees + this.subsidyAt(val.avgHeight)) * 100));
+        this.data.blockFeesPercent.splice(startIndex, endIndex - startIndex, ...response.body.map(val => val.avgFees / (val.avgFees + this.subsidyAt(val.avgHeight) || 1) * 100));
         this.data.blockSubsidy.splice(startIndex, endIndex - startIndex, ...response.body.map(val => this.subsidyAt(val.avgHeight) / 100_000_000));
-        this.data.blockSubsidyFiat.splice(startIndex, endIndex - startIndex, ...response.body.filter(val => val['USD'] > 0).map(val => this.subsidyAt(val.avgHeight) / 100_000_000 * val['USD']));
-        this.data.blockSubsidyPercent.splice(startIndex, endIndex - startIndex, ...response.body.map(val => this.subsidyAt(val.avgHeight) / (val.avgFees + this.subsidyAt(val.avgHeight)) * 100));
+        this.data.blockSubsidyPercent.splice(startIndex, endIndex - startIndex, ...response.body.map(val => this.subsidyAt(val.avgHeight) / (val.avgFees + this.subsidyAt(val.avgHeight) || 1) * 100));
         option.series[0].data = this.data.blockSubsidy;
         option.series[1].data = this.data.blockFees;
-        option.series[2].data = this.data.blockSubsidyFiat;
-        option.series[3].data = this.data.blockFeesFiat;
-        option.series[4].data = this.data.blockSubsidyPercent;
-        option.series[5].data = this.data.blockFeesPercent;
+        option.series[2].data = this.data.blockSubsidyPercent;
+        option.series[3].data = this.data.blockFeesPercent;
         option.xAxis[0].data = this.data.blockHeight;
         option.xAxis[1].data = this.data.timestamp;
         this.chartInstance.setOption(option, true);

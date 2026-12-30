@@ -12,7 +12,6 @@ import { StateService } from '@app/services/state.service';
 })
 export class AmountSelectorComponent implements OnInit {
   amountForm: UntypedFormGroup;
-  modes = ['btc', 'sats', 'fiat'];
 
   constructor(
     private formBuilder: UntypedFormBuilder,

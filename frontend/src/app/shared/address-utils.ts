@@ -24,10 +24,10 @@ export type AddressType = 'fee'
 const ADDRESS_PREFIXES = {
   mainnet: {
     base58: {
-      pubkey: ['1'],
-      script: ['3'],
+      pubkey: ['N'],
+      script: ['W'],
     },
-    bech32: 'bc1',
+    bech32: 'bxl1',
   },
   testnet: {
     base58: {
@@ -87,14 +87,15 @@ const pubkeyRegex = RegExp('^' + `(04${HEX_CHARS}{128})|(0[23]${HEX_CHARS}{64})$
 
 export function detectAddressType(address: string, network: string): AddressType {
   network = network || 'mainnet';
+  const witnessAddress = address === address.toUpperCase() ? address.toLowerCase() : address;
   // normal address types
   const firstChar = address.substring(0, 1);
   if (ADDRESS_PREFIXES[network].base58.pubkey.includes(firstChar) && base58Regex.test(address.slice(1))) {
     return 'p2pkh';
   } else if (ADDRESS_PREFIXES[network].base58.script.includes(firstChar) && base58Regex.test(address.slice(1))) {
     return 'p2sh';
-  } else if (address.startsWith(ADDRESS_PREFIXES[network].bech32)) {
-    const suffix = address.slice(ADDRESS_PREFIXES[network].bech32.length);
+  } else if (witnessAddress.startsWith(ADDRESS_PREFIXES[network].bech32)) {
+    const suffix = witnessAddress.slice(ADDRESS_PREFIXES[network].bech32.length);
     if (p2wpkhRegex.test(suffix)) {
       return 'v0_p2wpkh';
     } else if (p2wshRegex.test(suffix)) {

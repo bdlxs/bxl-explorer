@@ -1,8 +1,9 @@
+import { blockAlgorithm } from '@app/bxl';
 import { AfterViewInit, ChangeDetectionStrategy, Component, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { combineLatest, EMPTY, fromEvent, interval, merge, Observable, of, Subject, Subscription, timer } from 'rxjs';
 import { catchError, delayWhen, distinctUntilChanged, filter, map, scan, share, shareReplay, startWith, switchMap, takeUntil, tap, throttleTime } from 'rxjs/operators';
 import { AuditStatus, BlockExtended, CurrentPegs, FederationAddress, FederationUtxo, OptimizedMempoolStats, PegsVolume, RecentPeg, TransactionStripped } from '@interfaces/node-api.interface';
-import { MempoolInfo, ReplacementInfo } from '@interfaces/websocket.interface';
+import { MempoolInfo } from '@interfaces/websocket.interface';
 import { ApiService } from '@app/services/api.service';
 import { StateService } from '@app/services/state.service';
 import { WebsocketService } from '@app/services/websocket.service';
@@ -39,10 +40,10 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   mempoolBlocksData$: Observable<MempoolBlocksData>;
   mempoolInfoData$: Observable<MempoolInfoData>;
   mempoolLoadingStatus$: Observable<number>;
-  vBytesPerSecondLimit = 1667;
+  vBytesPerSecondLimit = this.stateService.targetVBytesPerSecond;
   transactions$: Observable<TransactionStripped[]>;
   blocks$: Observable<BlockExtended[]>;
-  replacements$: Observable<ReplacementInfo[]>;
+  readonly blockAlgorithm = blockAlgorithm;
   latestBlockHeight: number;
   mempoolTransactionsWeightPerSecondData: any;
   mempoolStats$: Observable<MempoolStatsData>;
@@ -65,8 +66,6 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   isLoad: boolean = true;
   filterSubscription: Subscription;
   mempoolInfoSubscription: Subscription;
-  currencySubscription: Subscription;
-  currency: string;
   incomingGraphHeight: number = 300;
   lbtcPegGraphHeight: number = 360;
   webGlEnabled = true;
@@ -105,7 +104,6 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnDestroy(): void {
     this.filterSubscription.unsubscribe();
     this.mempoolInfoSubscription.unsubscribe();
-    this.currencySubscription.unsubscribe();
     this.websocketService.stopTrackRbfSummary();
     this.destroy$.next(1);
     this.destroy$.complete();
@@ -158,10 +156,10 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         const percent = Math.round((Math.min(vbytesPerSecond, this.vBytesPerSecondLimit) / this.vBytesPerSecondLimit) * 100);
 
         let progressColor = 'bg-success';
-        if (vbytesPerSecond > 1667) {
+        if (vbytesPerSecond > this.vBytesPerSecondLimit) {
           progressColor = 'bg-warning';
         }
-        if (vbytesPerSecond > 3000) {
+        if (vbytesPerSecond > this.vBytesPerSecondLimit * 1.8) {
           progressColor = 'bg-danger';
         }
 
@@ -205,19 +203,9 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         tap((blocks) => {
           this.latestBlockHeight = blocks[0].height;
         }),
-        switchMap((blocks) => {
-          if (this.stateService.env.MINING_DASHBOARD === true) {
-            for (const block of blocks) {
-              // @ts-ignore: Need to add an extra field for the template
-              block.extras.pool.logo = `/resources/mining-pools/` +
-                block.extras.pool.slug + '.svg';
-            }
-          }
-          return of(blocks.slice(0, 6));
-        })
+        map(blocks => blocks.slice(0, 6))
       );
 
-    this.replacements$ = this.stateService.rbfLatestSummary$;
 
     this.mempoolStats$ = this.stateService.connectionState$
       .pipe(
@@ -416,9 +404,6 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         );
     }
 
-    this.currencySubscription = this.stateService.fiatCurrency$.subscribe((fiat) => {
-      this.currency = fiat;
-    });
   }
 
   handleNewMempoolData(mempoolStats: OptimizedMempoolStats[]) {

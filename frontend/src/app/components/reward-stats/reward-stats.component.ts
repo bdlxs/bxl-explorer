@@ -44,8 +44,8 @@ export class RewardStatsComponent implements OnInit {
         map((stats) => {
           return {
             totalReward: stats.totalReward,
-            feePerTx: stats.totalFee / stats.totalTx,
-            feePerBlock: stats.totalFee / 144,
+            feePerTx: stats.totalTx ? stats.totalFee / stats.totalTx : 0,
+            feePerBlock: stats.blockCount ? stats.totalFee / stats.blockCount : 0,
           };
         })
       );

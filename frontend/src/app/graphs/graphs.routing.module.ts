@@ -181,7 +181,7 @@ const routes: Routes = [
         component: StartComponent,
         children: [{
           path: '',
-          component: isCustomized ? CustomDashboardComponent : DashboardComponent,
+          component: DashboardComponent,
         }]
       },
     ]

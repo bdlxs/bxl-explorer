@@ -92,7 +92,7 @@ export class MiningService {
 
     // I think it's fine to hardcode this since we don't have x1000 hashrate jump everyday
     // If we want to support the mining dashboard for testnet, we can hardcode it too
-    let selectedPower = 18;
+    let selectedPower = 12;
     if (this.stateService.network === 'testnet' || this.stateService.network === 'testnet4') {
       selectedPower = 12;
     }
@@ -129,9 +129,9 @@ export class MiningService {
     const poolsStats = stats.pools.map((poolStat) => {
       return {
         share: parseFloat((poolStat.blockCount / stats.blockCount * 100).toFixed(2)),
-        lastEstimatedHashrate: poolStat.blockCount / stats.blockCount * stats.lastEstimatedHashrate / hashrateDivider,
-        lastEstimatedHashrate3d: poolStat.blockCount / stats.blockCount * stats.lastEstimatedHashrate3d / hashrateDivider,
-        lastEstimatedHashrate1w: poolStat.blockCount / stats.blockCount * stats.lastEstimatedHashrate1w / hashrateDivider,
+        lastEstimatedHashrate: (poolStat.estimatedHashrate ?? 0) / hashrateDivider,
+        lastEstimatedHashrate3d: (poolStat.estimatedHashrate ?? 0) / hashrateDivider,
+        lastEstimatedHashrate1w: (poolStat.estimatedHashrate ?? 0) / hashrateDivider,
         emptyBlockRatio: (poolStat.emptyBlocks / poolStat.blockCount * 100).toFixed(2),
         logo: `/resources/mining-pools/` + poolStat.slug + '.svg',
         ...poolStat

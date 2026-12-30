@@ -59,7 +59,6 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
 
   chainWidth: number = window.innerWidth;
 
-  hasMenu = false;
 
   constructor(
     public stateService: StateService,
@@ -68,9 +67,6 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
     private route: ActivatedRoute
   ) {
     this.isiOS = ['iPhone','iPod','iPad'].includes((navigator as any)?.userAgentData?.platform || navigator.platform);
-    if (this.stateService.network === '') {
-      this.hasMenu = true;
-    }
   }
 
   ngOnInit() {
@@ -144,7 +140,7 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
           if (specialBlocks[sb].networks.includes(this.stateService.network || 'mainnet')) {
             const height = parseInt(sb, 10);
             const diff = height - block.height;
-            if (diff > 0 && diff <= 1008) {
+            if (diff > 0 && diff <= 10080) {
               this.countdown = diff;
               this.eventName = specialBlocks[sb].labelEvent;
             }

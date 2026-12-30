@@ -28,7 +28,7 @@ export class FooterComponent implements OnInit {
 
   mempoolBlocksData$: Observable<MempoolBlocksData>;
   mempoolInfoData$: Observable<MempoolInfoData>;
-  vBytesPerSecondLimit = 1667;
+  vBytesPerSecondLimit = this.stateService.targetVBytesPerSecond;
   isLoadingWebSocket$: Observable<boolean>;
   mempoolLoadingStatus$: Observable<number>;
 
@@ -52,19 +52,19 @@ export class FooterComponent implements OnInit {
           const percent = Math.round((Math.min(vbytesPerSecond, this.vBytesPerSecondLimit) / this.vBytesPerSecondLimit) * 100);
 
           let progressColor = '#7CB342';
-          if (vbytesPerSecond > 1667) {
+          if (vbytesPerSecond > this.vBytesPerSecondLimit) {
             progressColor = '#FDD835';
           }
-          if (vbytesPerSecond > 2000) {
+          if (vbytesPerSecond > this.vBytesPerSecondLimit * 1.2) {
             progressColor = '#FFB300';
           }
-          if (vbytesPerSecond > 2500) {
+          if (vbytesPerSecond > this.vBytesPerSecondLimit * 1.5) {
             progressColor = '#FB8C00';
           }
-          if (vbytesPerSecond > 3000) {
+          if (vbytesPerSecond > this.vBytesPerSecondLimit * 1.8) {
             progressColor = '#F4511E';
           }
-          if (vbytesPerSecond > 3500) {
+          if (vbytesPerSecond > this.vBytesPerSecondLimit * 2.1) {
             progressColor = '#D81B60';
           }
 

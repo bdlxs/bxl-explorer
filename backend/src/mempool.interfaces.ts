@@ -26,6 +26,7 @@ export interface PoolInfo {
 export interface PoolStats extends PoolInfo {
   rank: number;
   emptyBlocks: number;
+  estimatedHashrate?: number;
 }
 
 export interface BlockAudit {
@@ -544,6 +545,7 @@ export interface IDifficultyAdjustment {
   previousTime: number;
   nextRetargetHeight: number;
   timeAvg: number;
+  adjustedTimeAvg: number;
   timeOffset: number;
   expectedBlocks: number;
 }
@@ -556,6 +558,7 @@ export interface IndexedDifficultyAdjustment {
 }
 
 export interface RewardStats {
+  blockCount: number;
   totalReward: number;
   totalFee: number;
   totalTx: number;

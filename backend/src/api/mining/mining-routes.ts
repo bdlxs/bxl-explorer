@@ -5,7 +5,6 @@ import BlocksAuditsRepository from '../../repositories/BlocksAuditsRepository';
 import BlocksRepository from '../../repositories/BlocksRepository';
 import DifficultyAdjustmentsRepository from '../../repositories/DifficultyAdjustmentsRepository';
 import HashratesRepository from '../../repositories/HashratesRepository';
-import bitcoinClient from '../bitcoin/bitcoin-client';
 import mining from './mining';
 import PricesRepository from '../../repositories/PricesRepository';
 import AccelerationRepository from '../../repositories/AccelerationRepository';
@@ -183,10 +182,13 @@ class MiningRoutes {
   private async $getHistoricalHashrate(req: Request, res: Response) {
     let currentHashrate = 0, currentDifficulty = 0;
     try {
-      currentHashrate = await bitcoinClient.getNetworkHashPs(1008);
-      currentDifficulty = await bitcoinClient.getDifficulty();
+      const now = Math.floor(Date.now() / 1000);
+      [currentHashrate, currentDifficulty] = await Promise.all([
+        BlocksRepository.$getSha256dHashrate(now - 7 * 86400, now),
+        BlocksRepository.$getLatestSha256dDifficulty(),
+      ]);
     } catch (e) {
-      logger.debug('Bitcoin Core is not available, using zeroed value for current hashrate and difficulty');
+      logger.debug('Could not read the indexed SHA-256d hashrate and difficulty');
     }
 
     try {

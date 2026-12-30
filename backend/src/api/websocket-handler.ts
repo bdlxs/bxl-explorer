@@ -1,3 +1,4 @@
+import { BXL_ADDRESS_REGEX } from './bitcoin/bxl-address';
 import logger from '../logger';
 import * as WebSocket from 'ws';
 import {
@@ -1125,7 +1126,7 @@ class WebsocketHandler {
     const mBlocks = mempoolBlocks.getMempoolBlocks();
     const mBlockDeltas = mempoolBlocks.getMempoolBlockDeltas();
 
-    const da = difficultyAdjustment.getDifficultyAdjustment();
+    const da = difficultyAdjustment.getDifficultyAdjustment(block);
     const fees = feeApi.getPreciseRecommendedFee();
     const mempoolInfo = memPool.getMempoolInfo();
 
@@ -1423,8 +1424,8 @@ class WebsocketHandler {
   //  - lowercase scriptpubkey for P2PK
   // or false if invalid
   private testAddress(address): string | false {
-    if (/^([a-km-zA-HJ-NP-Z1-9]{26,35}|[a-km-zA-HJ-NP-Z1-9]{80}|[a-z]{2,5}1[ac-hj-np-z02-9]{8,100}|[A-Z]{2,5}1[AC-HJ-NP-Z02-9]{8,100}|04[a-fA-F0-9]{128}|(02|03)[a-fA-F0-9]{64})$/.test(address)) {
-      if (/^[A-Z]{2,5}1[AC-HJ-NP-Z02-9]{8,100}|04[a-fA-F0-9]{128}|(02|03)[a-fA-F0-9]{64}$/.test(address)) {
+    if (typeof address === 'string' && BXL_ADDRESS_REGEX.test(address)) {
+      if (address.startsWith('BXL1') || /^(?:04[a-fA-F0-9]{128}|0[23][a-fA-F0-9]{64})$/.test(address)) {
         address = address.toLowerCase();
       }
       if (/^04[a-fA-F0-9]{128}$/.test(address)) {

@@ -1,3 +1,4 @@
+import { BLOCKS_PER_DAY } from '@app/bxl';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { CpfpInfo, OptimizedMempoolStats, AddressInformation, LiquidPegs, ITranslators, PoolStat, BlockExtended, TransactionStripped, RewardStats, AuditScore, BlockSizesAndWeights,
@@ -423,7 +424,7 @@ export class ApiService {
     );
   }
 
-  getRewardStats$(blockCount: number = 144): Observable<RewardStats> {
+  getRewardStats$(blockCount: number = BLOCKS_PER_DAY): Observable<RewardStats> {
     return this.httpClient.get<RewardStats>(this.apiBaseUrl + this.apiBasePath + `/api/v1/mining/reward-stats/${blockCount}`);
   }
 

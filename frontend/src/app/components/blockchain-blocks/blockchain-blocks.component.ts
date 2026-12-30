@@ -1,3 +1,4 @@
+import { blockAlgorithm, blockColors, blockSubsidy } from '@app/bxl';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { Observable, Subscription, delay, filter, tap } from 'rxjs';
 import { StateService } from '@app/services/state.service';
@@ -65,6 +66,9 @@ export class BlockchainBlocksComponent implements OnInit, OnChanges, OnDestroy {
   blockOffset: number = 155;
   dividerBlockOffset: number = 205;
   blockPadding: number = 30;
+
+  readonly blockAlgorithm = blockAlgorithm;
+  readonly blockSubsidy = blockSubsidy;
 
   gradientColors = {
     '': ['var(--mainnet-alt)', 'var(--primary)'],
@@ -342,6 +346,7 @@ export class BlockchainBlocksComponent implements OnInit, OnChanges, OnDestroy {
     } else if (block.loading) {
       return this.getStyleForLoadingBlock(index, animateEnterFrom);
     }
+    const colors = this.network ? this.gradientColors[this.network] : blockColors(block.height, block.version);
     const greenBackgroundHeight = 100 - (block.weight / this.stateService.env.BLOCK_WEIGHT_UNITS) * 100;
     let addLeft = 0;
 
@@ -354,8 +359,8 @@ export class BlockchainBlocksComponent implements OnInit, OnChanges, OnDestroy {
       background: `repeating-linear-gradient(
         var(--secondary),
         var(--secondary) ${greenBackgroundHeight}%,
-        ${this.gradientColors[this.network][0]} ${Math.max(greenBackgroundHeight, 0)}%,
-        ${this.gradientColors[this.network][1]} 100%
+        ${colors[0]} ${Math.max(greenBackgroundHeight, 0)}%,
+        ${colors[1]} 100%
       )`,
       transition: animateEnterFrom ? 'background 2s, transform 1s' : null,
     };

@@ -1,12 +1,12 @@
 @use "sass:color";
 
 /* Theme */
-$bg: #11131f;
-$active-bg: #000000;
-$hover-bg: #12131e;
-$fg: #fff;
+$bg: #0a1b33;
+$active-bg: #0c203b;
+$hover-bg: #1c3b66;
+$fg: #eef4fc;
 $nav-bg: $bg;
-$title-fg: #2055e3;
+$title-fg: #56e0c2;
 
 $taproot: #eba814;
 $taproot-light: #d5a90a;
@@ -20,11 +20,11 @@ $gray-700: $fg;
 
 $nav-tabs-link-active-bg: $active-bg;
 
-$primary: #007cfa;
-$secondary: #272f4e;
-$tertiary: #6225b2;
+$primary: #55e0c2;
+$secondary: #1c3b66;
+$tertiary: #2b4d7d;
 $success: #0aab2f;
-$info: #00ddff;
+$info: $primary;
 
 $h5-font-size: 1.15rem !default;
 
@@ -57,6 +57,11 @@ $dropdown-link-active-bg: $active-bg;
 @use "bootstrap/scss/bootstrap" with (
   $body-bg: $body-bg,
   $body-color: $body-color,
+  $card-bg: $bg,
+  $card-border-radius: 14px,
+  $btn-border-radius: 50rem,
+  $btn-border-radius-sm: 50rem,
+  $btn-border-radius-lg: 50rem,
   $gray-800: $gray-800,
   $gray-700: $gray-700,
   $nav-tabs-link-active-bg: $nav-tabs-link-active-bg,
@@ -100,6 +105,7 @@ $dropdown-link-active-bg: $active-bg;
   --title-fg: #{$title-fg};
 
   --primary: #{$primary};
+  --accent-ink: #0c2a29;
   --secondary: #{$secondary};
   --tertiary: #{$tertiary};
   --success: #{$success};
@@ -110,13 +116,13 @@ $dropdown-link-active-bg: $active-bg;
   --skeleton-bg: #2e324e;
   --skeleton-bg-light: #5d6182;
 
-  --box-bg: #171c2a;
-  --stat-box-bg: #0b1018;
+  --box-bg: #12294a;
+  --stat-box-bg: #0a1b33;
   --alert-bg: #3a1c61;
-  --navbar-bg: #212121;
+  --navbar-bg: #0a1b33;
   --transparent-fg: #ffffffbb;
-  --fade-out-box-bg-start: rgba(23, 28, 42, 0);
-  --fade-out-box-bg-end: rgba(23, 28, 42, 1);
+  --fade-out-box-bg-start: rgba(18, 41, 74, 0);
+  --fade-out-box-bg-end: rgba(18, 41, 74, 1);
   --opacity: 0.57;
 
   --testnet: #1d486f;
@@ -125,7 +131,7 @@ $dropdown-link-active-bg: $active-bg;
   --liquid: #116761;
   --liquidtestnet: #494a4a;
 
-  --mainnet-alt: #9339f4;
+  --mainnet-alt: #2a9f93;
   --testnet-alt: #183550;
   --signet-alt: #471850;
   --regtest-alt: #4a4a4a;
@@ -142,7 +148,7 @@ $dropdown-link-active-bg: $active-bg;
   --tooltip-grey: #b1b1b1;
   --orange: #ff9f00;
 
-  --search-button: #4d2d77;
+  --search-button: #2b4d7d;
   --search-button-border: #472a6e;
   --search-button-focus: #533180;
   --search-button-shadow: #7c58ab80;
@@ -184,6 +190,7 @@ main {
   background-color: var(--box-bg);
   background-clip: border-box;
   border: 1px solid rgba(0,0,0,.125);
+  border-radius: 14px;
   box-shadow: 0.125rem 0.125rem 0.25rem rgba(0,0,0,0.075);
 }
 
@@ -1400,7 +1407,7 @@ app-global-footer {
   padding: 0.25rem 0.5rem;
   font-size: 0.875rem;
   line-height: 0.5;
-  border-radius: 0.2rem;
+  border-radius: 50rem;
 }
 
 .info-link fa-icon {
@@ -1430,18 +1437,21 @@ a {
 }
 
 .badge-primary {
-  color: var(--fg);
+  color: var(--accent-ink);
   background-color: var(--primary);
 }
 
 .badge-info {
+  color: var(--accent-ink);
   background-color: var(--info);
 }
 
 .btn-primary {
-  color: var(--fg);
+  color: var(--accent-ink);
   background-color: var(--primary);
   border-color: var(--primary);
+
+  .symbol { color: inherit; }
 }
 
 .btn-small-height {
@@ -1450,4 +1460,34 @@ a {
 
 button {
   touch-action: manipulation;
+}
+
+@font-face {
+  font-family: Onest;
+  src: url('/resources/bxl/onest.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Gabarito;
+  src: url('/resources/bxl/gabarito.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+body { font-family: Onest, sans-serif; }
+h1, h2, h3, h4, h5, h6 { font-family: Gabarito, Onest, sans-serif; }
+
+app-fiat, app-fiat-selector, .fiat, .table-cell-fiat {
+  display: none !important;
+}
+
+.btn-group-toggle .btn-primary:not(.active):not(:active),
+.graphs-menu .btn-primary:not(.active):not(:active):not([aria-expanded='true']) {
+  color: var(--fg);
+  background-color: var(--secondary);
+  border-color: var(--tertiary);
+
+  &:hover { border-color: var(--primary); }
 }

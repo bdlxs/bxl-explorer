@@ -1,3 +1,4 @@
+import { BXL_ADDRESS_REGEX as ADDRESS_REGEX, normalizeBxlAddress } from './bxl-address';
 import { Application, Request, Response } from 'express';
 import axios from 'axios';
 import * as bitcoinjs from 'bitcoinjs-lib';
@@ -26,7 +27,6 @@ import chainTips from '../chain-tips';
 
 const TXID_REGEX = /^[a-f0-9]{64}$/i;
 const BLOCK_HASH_REGEX = /^[a-f0-9]{64}$/i;
-const ADDRESS_REGEX = /^[a-z0-9]{2,120}$/i;
 const SCRIPT_HASH_REGEX = /^([a-f0-9]{2})+$/i;
 
 class BitcoinRoutes {
@@ -661,7 +661,7 @@ class BitcoinRoutes {
     }
 
     try {
-      const addressData = await bitcoinApi.$getAddress(req.params.address);
+      const addressData = await bitcoinApi.$getAddress(normalizeBxlAddress(req.params.address));
       res.json(addressData);
     } catch (e) {
       if (e instanceof Error && e.message === 'Invalid Bitcoin address') {
@@ -691,7 +691,7 @@ class BitcoinRoutes {
       if (req.query.after_txid && typeof req.query.after_txid === 'string') {
         lastTxId = req.query.after_txid;
       }
-      const transactions = await bitcoinApi.$getAddressTransactions(req.params.address, lastTxId);
+      const transactions = await bitcoinApi.$getAddressTransactions(normalizeBxlAddress(req.params.address), lastTxId);
       res.json(transactions);
     } catch (e) {
       if (e instanceof Error && e.message === 'Invalid Bitcoin address') {
@@ -717,7 +717,7 @@ class BitcoinRoutes {
     }
 
     try {
-      const addressData = await bitcoinApi.$getAddressUtxos(req.params.address);
+      const addressData = await bitcoinApi.$getAddressUtxos(normalizeBxlAddress(req.params.address));
       res.json(addressData);
     } catch (e) {
       if (e instanceof Error && e.message === 'Invalid Bitcoin address') {
@@ -961,7 +961,7 @@ class BitcoinRoutes {
       return;
     }
     try {
-      const result = await bitcoinClient.validateAddress(req.params.address);
+      const result = await bitcoinClient.validateAddress(normalizeBxlAddress(req.params.address));
       res.json(result);
     } catch (e) {
       handleError(req, res, 500, 'Failed to validate address');

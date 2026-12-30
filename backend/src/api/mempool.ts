@@ -206,7 +206,28 @@ class Mempool {
 
   /** @asyncUnsafe */
   public async $updateMemPoolInfo() {
-    this.mempoolInfo = await this.$getMempoolInfo();
+    const info = await this.$getMempoolInfo();
+    const bxl = info as typeof info & { minrate?: number };
+    if (bxl.minrate != null) {
+      // BDLXS reports the entry fee in sat/kvB and limits the pool by weight and transaction count.
+      let weight = 0;
+      let fees = 0;
+      for (const tx of Object.values(this.mempoolCache)) {
+        weight += tx.weight;
+        fees += tx.fee;
+      }
+      this.mempoolInfo = {
+        ...info,
+        bytes: Math.ceil(weight / 4),
+        usage: Math.ceil(weight / 4),
+        total_fee: fees / 100_000_000,
+        maxmempool: 10 * config.MEMPOOL.BLOCK_WEIGHT_UNITS / 4,
+        mempoolminfee: bxl.minrate / 100_000_000,
+        minrelaytxfee: 1_000 / 100_000_000,
+      };
+    } else {
+      this.mempoolInfo = info;
+    }
   }
 
   public getMempoolInfo(): IBitcoinApi.MempoolInfo {

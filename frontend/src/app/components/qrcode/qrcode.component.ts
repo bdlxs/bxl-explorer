@@ -51,16 +51,7 @@ export class QrcodeComponent implements AfterViewInit {
       return;
     }
 
-    const address = this.data;
-    if (
-      this.data.indexOf('bc1') === 0 ||
-      this.data.indexOf('tb1') === 0 ||
-      this.data.indexOf('bcrt1') === 0
-    ) {
-      address.toUpperCase();
-    }
-
-    QRCode.toCanvas(this.canvas.nativeElement, address, opts, (error: any) => {
+    QRCode.toCanvas(this.canvas.nativeElement, this.data, opts, (error: any) => {
       if (error) {
          console.error(error);
       }

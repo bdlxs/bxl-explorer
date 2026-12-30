@@ -1,4 +1,4 @@
-const { execSync } = require('child_process');
+const sass = require('sass');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -12,11 +12,9 @@ const command = process.argv[2];
 
 if (command === 'copy') {
   const themeFiles = fs.readdirSync(STAGING_DIR).filter(f => f.endsWith('.css'));
-  for (const dir of fs.readdirSync(DIST_DIR, { withFileTypes: true })) {
-    if (dir.isDirectory()) {
-      for (const file of themeFiles) {
-        fs.copyFileSync(path.join(STAGING_DIR, file), path.join(DIST_DIR, dir.name, file));
-      }
+  for (const localeDir of [DIST_DIR, path.join(DIST_DIR, 'fr')]) {
+    for (const file of themeFiles) {
+      fs.copyFileSync(path.join(STAGING_DIR, file), path.join(localeDir, file));
     }
   }
   console.log(`Copied ${themeFiles.length} theme files to all locale directories`);
@@ -31,9 +29,8 @@ if (command === 'copy') {
     const tempOutput = path.join(STAGING_DIR, `${theme}.tmp.css`);
 
     try {
-      execSync(`npx sass --style=compressed --no-source-map "${inputFile}" "${tempOutput}"`, {
-        stdio: 'pipe'
-      });
+      const { css } = sass.compile(inputFile, { style: 'compressed' });
+      fs.writeFileSync(tempOutput, css);
     } catch (e) {
       console.error(`Failed to compile theme-${theme}.scss:`, e.message);
       process.exit(1);

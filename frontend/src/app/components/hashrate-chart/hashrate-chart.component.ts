@@ -76,7 +76,7 @@ export class HashrateChartComponent implements OnInit {
       this.miningWindowPreference = '1y';
     } else {
       this.seoService.setTitle($localize`:@@3510fc6daa1d975f331e3a717bdf1a34efa06dff:Hashrate & Difficulty`);
-      this.seoService.setDescription($localize`:@@meta.description.bitcoin.graphs.hashrate:See hashrate and difficulty for the Bitcoin${seoDescriptionNetwork(this.network)} network visualized over time.`);
+      this.seoService.setDescription($localize`:@@meta.description.bitcoin.graphs.hashrate:See hashrate and difficulty for the BDLXS${seoDescriptionNetwork(this.network)} network visualized over time.`);
       this.miningWindowPreference = this.miningService.getDefaultTimespan('3m');
     }
     this.radioGroupForm = this.formBuilder.group({ dateSpan: this.miningWindowPreference });
@@ -355,20 +355,6 @@ export class HashrateChartComponent implements OnInit {
         {
           type: 'value',
           position: 'right',
-          min: (value) => {
-            const firstYAxisMin = this.chartInstance.getModel().getComponent('yAxis', 0).axis.scale.getExtent()[0];
-            if (firstYAxisMin === Infinity) {
-              return value.min;
-            }
-            const selectedPowerOfTen: any = selectPowerOfTen(firstYAxisMin);
-            const newMin = Math.floor(firstYAxisMin / selectedPowerOfTen.divider / 10);
-            return 600 / 2 ** 32 * newMin * selectedPowerOfTen.divider * 10;
-          },
-          max: (value) => {
-            const firstYAxisMax = this.chartInstance.getModel().getComponent('yAxis', 0).axis.scale.getExtent()[1];
-            const scaledMax = 600 / 2 ** 32 * firstYAxisMax;
-            return Math.max(scaledMax, value.max);
-          },
           axisLabel: {
             color: 'rgb(110, 112, 121)',
             formatter: (val): string => {

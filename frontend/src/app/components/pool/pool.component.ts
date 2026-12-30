@@ -161,7 +161,7 @@ export class PoolComponent implements OnInit {
         this.stateService.difficultyAdjustment$
       ]).pipe(
         map(([miningStats, poolStat, da]) => {
-          return (da.timeAvg / ((poolStat.estimatedHashrate || 0) / (miningStats.lastEstimatedHashrate * 1_000_000_000_000_000_000))) + Date.now() + da.timeOffset;
+          return (da.timeAvg / ((poolStat.estimatedHashrate || 0) / (miningStats.lastEstimatedHashrate * miningStats.miningUnits.hashrateDivider))) + Date.now() + da.timeOffset;
         })
       );
     }

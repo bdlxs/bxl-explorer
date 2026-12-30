@@ -1,38 +1,34 @@
-# The Mempool Open Source Project® [![mempool](https://img.shields.io/endpoint?url=https://dashboard.cypress.io/badge/simple/ry4br7/master&style=flat-square)](https://dashboard.cypress.io/projects/ry4br7/runs)
+# BXL Explorer
 
-https://user-images.githubusercontent.com/93150691/226236121-375ea64f-b4a1-4cc0-8fad-a6fb33226840.mp4
+Block explorer of BDLXS (BXL), online at https://explorer.bdl-pool.com
 
-<br>
+It is a modified version of [mempool](https://github.com/mempool/mempool) v3.3.3, changed in December 2026 for the BXL coin. This project is not affiliated with, nor endorsed by, Mempool Space K.K. "mempool" and its logos are their trademarks and are not used as the name of this explorer.
 
-Mempool is the fully-featured mempool visualizer, explorer, and API service running at [mempool.space](https://mempool.space/). 
+## What changed
 
-It is an open-source project developed and operated for the benefit of the Bitcoin community, with a focus on the emerging transaction fee market that is evolving Bitcoin into a multi-layer ecosystem.
+- BXL addresses, units, supply, rewards and maturity.
+- Blocks show their algorithm: BXL alternates SHA-256d and RandomX.
+- Hashrate and difficulty charts follow the SHA-256d blocks only.
+- Fiat prices, Lightning, Liquid, testnets and paid services are off.
+- Own colours, logo and French texts.
 
-# Installation Methods
+## Folders
 
-Mempool can be self-hosted on a wide variety of your own hardware, ranging from a simple one-click installation on a Raspberry Pi full-node distro all the way to a robust production instance on a powerful FreeBSD server. 
+- `backend/`, `frontend/`, `rust/`: the explorer.
+- `bridge/`: `pont.py` connects to a BXL node and answers like Esplora and Bitcoin Core, which is what the backend expects. Python 3, standard library only.
+- `bxl/`: example settings, the list of pools, and `serveur.mjs`, a small web server for the pages.
 
-Most people should use a <a href="#one-click-installation">one-click install method</a>.
+The first commit is the original mempool v3.3.3, so `git diff` against it shows every change.
 
-Other install methods are meant for developers and others with experience managing servers. If you want support for your own production instance of Mempool, or if you'd like to have your own instance of Mempool run by the mempool.space team on their own global ISP infrastructure—check out <a href="https://mempool.space/enterprise" target="_blank">Mempool Enterprise®</a>.
+## Run it
 
-<a id="one-click-installation"></a>
-## One-Click Installation
+1. Start a [BXL node](https://github.com/bdlxs/bdlxs).
+2. `python3 bridge/pont.py --p2p 127.0.0.1:39735 --rpc 127.0.0.1:39736 --listen 127.0.0.1:3390 --pending pending.json`
+3. Create a MariaDB database, copy `bxl/mempool-config.json` and fill in its password.
+4. In `backend/`: `npm ci && npm run build`, then `MEMPOOL_CONFIG_FILE=/path/config.json node dist/index.js`
+5. In `frontend/`: `npm ci && NODE_OPTIONS=--max-old-space-size=4096 npm run build`
+6. `node bxl/serveur.mjs frontend/dist/mempool/browser`, then open http://127.0.0.1:3392
 
-Mempool can be conveniently installed on the following full-node distros: 
-- [Umbrel](https://github.com/getumbrel/umbrel)
-- [RaspiBlitz](https://github.com/rootzoll/raspiblitz)
-- [RoninDojo](https://code.samourai.io/ronindojo/RoninDojo)
-- [myNode](https://github.com/mynodebtc/mynode)
-- [StartOS](https://github.com/Start9Labs/start-os)
-- [nix-bitcoin](https://github.com/fort-nix/nix-bitcoin/blob/a1eacce6768ca4894f365af8f79be5bbd594e1c3/examples/configuration.nix#L129)
+## License
 
-**We highly recommend you deploy your own Mempool instance this way.** No matter which option you pick, you'll be able to get your own fully-sovereign instance of Mempool up quickly without needing to fiddle with any settings.
-
-## Advanced Installation Methods
-
-Mempool can be installed in other ways too, but we only recommend doing so if you're a developer, have experience managing servers, or otherwise know what you're doing.
-
-- See the [`docker/`](./docker/) directory for instructions on deploying Mempool with Docker.
-- See the [`backend/`](./backend/) and [`frontend/`](./frontend/) directories for manual install instructions oriented for developers.
-- See the [`production/`](./production/) directory for guidance on setting up a more serious Mempool instance designed for high performance at scale.
+GNU Affero General Public License v3.0, like mempool. See [LICENSE](LICENSE) and [COPYING.md](COPYING.md).

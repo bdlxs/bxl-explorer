@@ -1,3 +1,4 @@
+import { COINBASE_MATURITY } from '@app/bxl';
 import { Component, OnInit, AfterViewInit, OnDestroy, HostListener, ViewChild, ElementRef, Inject, ChangeDetectorRef } from '@angular/core';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
@@ -62,8 +63,6 @@ export interface TxAuditStatus {
 
 // Known duplicate transaction IDs from early Bitcoin history (pre-BIP-30)
 const DUPLICATE_TX_BLOCKS: Record<string, [number, number]> = {
-  'e3bf3d07d4b0375638d5f1db5255fe07ba2c4cb067cd81b84ee974b6585fb468': [91722, 91880],
-  'd5d27987d2a3dfc724e359870c6644b40e497bdc0589a033220fe15429d88599': [91812, 91842],
 };
 
 @Component({
@@ -86,6 +85,12 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   loadingCachedTx = false;
   waitingForTransaction = false;
   latestBlock: BlockExtended;
+
+  get immatureCoinbase(): boolean {
+    const height = this.tx?.status?.block_height;
+    return height != null && this.latestBlock != null && this.tx.vin.some(input => input.is_coinbase)
+      && this.latestBlock.height - height + 1 < COINBASE_MATURITY;
+  }
   transactionTime = -1;
   subscription: Subscription;
   fetchCpfpSubscription: Subscription;
@@ -630,7 +635,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
           this.seoService.setTitle(
             $localize`:@@bisq.transaction.browser-title:Transaction: ${this.txId}:INTERPOLATION:`
           );
-          const network = this.stateService.network === 'liquid' || this.stateService.network === 'liquidtestnet' ? 'Liquid' : 'Bitcoin';
+          const network = this.stateService.network === 'liquid' || this.stateService.network === 'liquidtestnet' ? 'Liquid' : 'BDLXS';
           const seoDescription = seoDescriptionNetwork(this.stateService.network);
           this.seoService.setDescription($localize`:@@meta.description.bitcoin.transaction:Get real-time status, addresses, fees, script info, and more for ${network}${seoDescription} transaction with txid ${this.txId}.`);
           this.resetTransaction();

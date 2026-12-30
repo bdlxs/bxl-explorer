@@ -30,6 +30,7 @@ interface IConfig {
     USER_AGENT: string;
     STDOUT_LOG_MIN_PRIORITY: 'emerg' | 'alert' | 'crit' | 'err' | 'warn' | 'notice' | 'info' | 'debug';
     AUTOMATIC_POOLS_UPDATE: boolean;
+    POOLS_JSON_PATH: string;
     POOLS_JSON_URL: string,
     POOLS_JSON_TREE_URL: string,
     POOLS_UPDATE_DELAY: number,
@@ -201,6 +202,7 @@ const defaults: IConfig = {
     'USER_AGENT': 'mempool',
     'STDOUT_LOG_MIN_PRIORITY': 'debug',
     'AUTOMATIC_POOLS_UPDATE': false,
+    'POOLS_JSON_PATH': '',
     'POOLS_JSON_URL': 'https://raw.githubusercontent.com/mempool/mining-pools/master/pools-v2.json',
     'POOLS_JSON_TREE_URL': 'https://api.github.com/repos/mempool/mining-pools/git/trees/master',
     'POOLS_UPDATE_DELAY': 604800, // in seconds, default is one week
@@ -329,7 +331,7 @@ const defaults: IConfig = {
     'BATCH_QUERY_BASE_SIZE': 5000,
   },
   'FIAT_PRICE': {
-    'ENABLED': true,
+    'ENABLED': false,
     'PAID': false,
     'API_KEY': '',
   },

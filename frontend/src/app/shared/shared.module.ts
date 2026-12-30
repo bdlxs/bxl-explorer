@@ -39,7 +39,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { LanguageSelectorComponent } from '@components/language-selector/language-selector.component';
 import { FiatSelectorComponent } from '@components/fiat-selector/fiat-selector.component';
 import { RateUnitSelectorComponent } from '@components/rate-unit-selector/rate-unit-selector.component';
-import { ThemeSelectorComponent } from '@components/theme-selector/theme-selector.component';
 import { AmountSelectorComponent } from '@components/amount-selector/amount-selector.component';
 import { TimezoneSelectorComponent } from '@components/timezone-selector/timezone-selector.component';
 import { BrowserOnlyDirective } from '@app/shared/directives/browser-only.directive';
@@ -68,8 +67,6 @@ import { ServerHealthComponent } from '@components/server-health/server-health.c
 import { ServerStatusComponent } from '@components/server-health/server-status.component';
 import { FeesBoxComponent } from '@components/fees-box/fees-box.component';
 import { DifficultyComponent } from '@components/difficulty/difficulty.component';
-import { DifficultyTooltipComponent } from '@components/difficulty/difficulty-tooltip.component';
-import { DifficultyMiningComponent } from '@components/difficulty-mining/difficulty-mining.component';
 import { BalanceWidgetComponent } from '@components/balance-widget/balance-widget.component';
 import { AddressTransactionsWidgetComponent } from '@components/address-transactions-widget/address-transactions-widget.component';
 import { RbfTimelineComponent } from '@components/rbf-timeline/rbf-timeline.component';
@@ -143,7 +140,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     TxFeeRatingComponent,
     LanguageSelectorComponent,
     FiatSelectorComponent,
-    ThemeSelectorComponent,
     RateUnitSelectorComponent,
     AmountSelectorComponent,
     TimezoneSelectorComponent,
@@ -192,8 +188,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     ServerStatusComponent,
     FeesBoxComponent,
     DifficultyComponent,
-    DifficultyMiningComponent,
-    DifficultyTooltipComponent,
     BalanceWidgetComponent,
     AddressTransactionsWidgetComponent,
     RbfTimelineComponent,
@@ -302,7 +296,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     LanguageSelectorComponent,
     FiatSelectorComponent,
     RateUnitSelectorComponent,
-    ThemeSelectorComponent,
     AmountSelectorComponent,
     TimezoneSelectorComponent,
     ScriptpubkeyTypePipe,
@@ -344,8 +337,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     ServerStatusComponent,
     FeesBoxComponent,
     DifficultyComponent,
-    DifficultyMiningComponent,
-    DifficultyTooltipComponent,
     BalanceWidgetComponent,
     AddressTransactionsWidgetComponent,
     RbfTimelineComponent,

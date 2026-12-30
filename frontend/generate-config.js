@@ -7,7 +7,7 @@ const GENERATED_TEMPLATE_CONFIG_FILE_NAME = 'src/resources/config.template.js';
 const GENERATED_CUSTOMIZATION_FILE_NAME = 'src/resources/customize.js';
 
 let settings = [];
-let configContent = {};
+let configContent = require('./mempool-frontend-config.sample.json');
 let gitCommitHash = '';
 let packetJsonVersion = '';
 let customConfig;
@@ -15,7 +15,7 @@ let customConfigContent;
 
 try {
   const rawConfig = fs.readFileSync(CONFIG_FILE_NAME);
-  configContent = JSON.parse(rawConfig);
+  configContent = { ...configContent, ...JSON.parse(rawConfig) };
   console.log(`${CONFIG_FILE_NAME} file found, using provided config`);
 } catch (e) {
   if (e.code !== 'ENOENT') {
@@ -44,22 +44,6 @@ try {
 } catch (e) {
   console.log('Error copying the index file');
   throw new Error(e);
-}
-
-// Inject theme manifest if it exists (created by generate-themes.js)
-const THEME_MANIFEST_FILE = 'theme-manifest.json';
-try {
-  const themeManifest = fs.readFileSync(THEME_MANIFEST_FILE, 'utf-8');
-  const themeFiles = JSON.parse(themeManifest);
-  let indexHtml = fs.readFileSync('src/index.html', 'utf-8');
-  const script = `  <script>window.__env=window.__env||{};window.__env.THEME_FILES=${JSON.stringify(themeFiles)};</script>`;
-  indexHtml = indexHtml.replace('</head>', `${script}\n</head>`);
-  fs.writeFileSync('src/index.html', indexHtml);
-  console.log('Injected theme manifest into src/index.html:', themeFiles);
-} catch (e) {
-  if (e.code !== 'ENOENT') {
-    console.log('Warning: Could not inject theme manifest:', e.message);
-  }
 }
 
 try {

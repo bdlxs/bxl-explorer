@@ -6,175 +6,27 @@ import { EightBlocksComponent } from '@components/eight-blocks/eight-blocks.comp
 import { MempoolBlockViewComponent } from '@components/mempool-block-view/mempool-block-view.component';
 import { ClockComponent } from '@components/clock/clock.component';
 import { StatusViewComponent } from '@components/status-view/status-view.component';
-import { AddressGroupComponent } from '@components/address-group/address-group.component';
-import { TrackerGuard } from '@app/route-guards';
 
-const browserWindow = window || {};
-// @ts-ignore
-const browserWindowEnv = browserWindow.__env || {};
+const disabledPaths = new Set([
+  'about', 'docs', 'api', 'monitoring', 'acceleration', 'accelerator', 'accelerate', 'accelerate-checkout',
+  'services', 'login', 'account', 'enterprise', 'treasuries', 'lightning', 'liquid',
+  'faucet', 'wallet', 'wallets', 'widget', 'custom-dashboard', 'dashboard', 'tracker',
+  'terms-of-service', 'privacy-policy', 'trademark-policy', 'tools/calculator', 'stratum',
+  'testnet', 'testnet4', 'signet', 'regtest', 'sp', 'nodes',
+  'graphs/price', 'graphs/lightning', 'graphs/acceleration', 'graphs/mining/block-health',
+  'preview/wallet', 'preview/lightning', 'preview/liquid', 'preview/testnet', 'preview/testnet4',
+  'preview/signet', 'preview/regtest',
+]);
 
-let routes: Routes = [
+const routes: Routes = [
   {
-    path: 'testnet',
-    children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        loadChildren: () => import('@app/bitcoin-graphs.module').then(m => m.BitcoinGraphsModule),
-        data: { preload: true },
-      },
-      {
-        path: '',
-        loadChildren: () => import('@app/master-page.module').then(m => m.MasterPageModule),
-        data: { preload: true },
-      },
-      {
-        path: 'widget/wallet',
-        children: [],
-        component: AddressGroupComponent,
-        data: {
-          networkSpecific: true,
-        }
-      },
-      {
-        path: 'status',
-        data: { networks: ['bitcoin', 'liquid'] },
-        component: StatusViewComponent
-      },
-      {
-        path: '',
-        loadChildren: () => import('@app/bitcoin-graphs.module').then(m => m.BitcoinGraphsModule),
-        data: { preload: true },
-      },
-      {
-        path: '**',
-        redirectTo: '/testnet'
-      },
-    ]
-  },
-  {
-    path: 'testnet4',
-    children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        loadChildren: () => import('@app/bitcoin-graphs.module').then(m => m.BitcoinGraphsModule),
-        data: { preload: true },
-      },
-      {
-        path: '',
-        loadChildren: () => import('@app/master-page.module').then(m => m.MasterPageModule),
-        data: { preload: true },
-      },
-      {
-        path: 'wallet',
-        children: [],
-        component: AddressGroupComponent,
-        data: {
-          networkSpecific: true,
-        }
-      },
-      {
-        path: 'status',
-        data: { networks: ['bitcoin', 'liquid'] },
-        component: StatusViewComponent
-      },
-      {
-        path: '',
-        loadChildren: () => import('@app/bitcoin-graphs.module').then(m => m.BitcoinGraphsModule),
-        data: { preload: true },
-      },
-      {
-        path: '**',
-        redirectTo: '/testnet4'
-      },
-    ]
-  },
-  {
-    path: 'signet',
-    children: [
-      {
-        path: 'mining/blocks',
-        redirectTo: 'blocks',
-        pathMatch: 'full'
-      },
-      {
-        path: '',
-        pathMatch: 'full',
-        loadChildren: () => import('@app/bitcoin-graphs.module').then(m => m.BitcoinGraphsModule),
-        data: { preload: true },
-      },
-      {
-        path: '',
-        loadChildren: () => import('@app/master-page.module').then(m => m.MasterPageModule),
-        data: { preload: true },
-      },
-      {
-        path: 'widget/wallet',
-        children: [],
-        component: AddressGroupComponent,
-        data: {
-          networkSpecific: true,
-        }
-      },
-      {
-        path: 'status',
-        data: { networks: ['bitcoin', 'liquid'] },
-        component: StatusViewComponent
-      },
-      {
-        path: '',
-        loadChildren: () => import('@app/bitcoin-graphs.module').then(m => m.BitcoinGraphsModule),
-        data: { preload: true },
-      },
-      {
-        path: '**',
-        redirectTo: '/signet'
-      },
-    ]
-  },
-  {
-    path: 'regtest',
-    children: [
-      {
-        path: 'mining/blocks',
-        redirectTo: 'blocks',
-        pathMatch: 'full'
-      },
-      {
-        path: '',
-        pathMatch: 'full',
-        loadChildren: () => import('@app/bitcoin-graphs.module').then(m => m.BitcoinGraphsModule),
-        data: { preload: true },
-      },
-      {
-        path: '',
-        loadChildren: () => import('@app/master-page.module').then(m => m.MasterPageModule),
-        data: { preload: true },
-      },
-      {
-        path: 'widget/wallet',
-        children: [],
-        component: AddressGroupComponent,
-        data: {
-          networkSpecific: true,
-        }
-      },
-      {
-        path: 'status',
-        data: { networks: ['bitcoin', 'liquid'] },
-        component: StatusViewComponent
-      },
-      {
-        path: '',
-        loadChildren: () => import('@app/bitcoin-graphs.module').then(m => m.BitcoinGraphsModule),
-        data: { preload: true },
-      },
-      {
-        path: '**',
-        redirectTo: '/regtest'
-      },
-    ]
+    matcher: segments => {
+      const first = segments[0]?.path;
+      const second = segments[1]?.path;
+      return disabledPaths.has(first) || disabledPaths.has(`${first}/${second}`) ||
+        disabledPaths.has(`${first}/${second}/${segments[2]?.path}`) ? { consumed: segments } : null;
+    },
+    redirectTo: '/',
   },
   {
     path: '',
@@ -183,45 +35,15 @@ let routes: Routes = [
     data: { preload: true },
   },
   {
-    path: 'tx',
-    canMatch: [TrackerGuard],
-    runGuardsAndResolvers: 'always',
-    loadChildren: () => import('@components/tracker/tracker.module').then(m => m.TrackerModule),
-  },
-  {
     path: '',
     loadChildren: () => import('@app/master-page.module').then(m => m.MasterPageModule),
     data: { preload: true },
-  },
-  {
-    path: 'widget/wallet',
-    children: [],
-    component: AddressGroupComponent,
-    data: {
-      networkSpecific: true,
-    }
   },
   {
     path: 'preview',
     children: [
       {
         path: '',
-        loadChildren: () => import('@app/previews.module').then(m => m.PreviewsModule)
-      },
-      {
-        path: 'testnet',
-        loadChildren: () => import('@app/previews.module').then(m => m.PreviewsModule)
-      },
-      {
-        path: 'testnet4',
-        loadChildren: () => import('@app/previews.module').then(m => m.PreviewsModule)
-      },
-      {
-        path: 'signet',
-        loadChildren: () => import('@app/previews.module').then(m => m.PreviewsModule)
-      },
-      {
-        path: 'regtest',
         loadChildren: () => import('@app/previews.module').then(m => m.PreviewsModule)
       },
     ],
@@ -260,99 +82,8 @@ let routes: Routes = [
     loadChildren: () => import('@app/bitcoin-graphs.module').then(m => m.BitcoinGraphsModule),
     data: { preload: true },
   },
+  { path: '**', redirectTo: '' },
 ];
-
-if (browserWindowEnv && browserWindowEnv.BASE_MODULE === 'liquid') {
-  routes = [
-    {
-      path: 'testnet',
-      children: [
-        {
-          path: '',
-          pathMatch: 'full',
-          loadChildren: () => import('@app/liquid/liquid-graphs.module').then(m => m.LiquidGraphsModule),
-          data: { preload: true },
-        },
-        {
-          path: '',
-          loadChildren: () => import ('@app/liquid/liquid-master-page.module').then(m => m.LiquidMasterPageModule),
-          data: { preload: true },
-        },
-        {
-          path: 'widget/wallet',
-          children: [],
-          component: AddressGroupComponent,
-          data: {
-            networkSpecific: true,
-          }
-        },
-        {
-          path: 'status',
-          data: { networks: ['bitcoin', 'liquid'] },
-          component: StatusViewComponent
-        },
-        {
-          path: '',
-          loadChildren: () => import('@app/liquid/liquid-graphs.module').then(m => m.LiquidGraphsModule),
-          data: { preload: true },
-        },
-        {
-          path: '**',
-          redirectTo: '/signet'
-        },
-      ]
-    },
-    {
-      path: '',
-      pathMatch: 'full',
-      loadChildren: () => import('@app/liquid/liquid-graphs.module').then(m => m.LiquidGraphsModule),
-      data: { preload: true },
-    },
-    {
-      path: '',
-      loadChildren: () => import ('@app/liquid/liquid-master-page.module').then(m => m.LiquidMasterPageModule),
-      data: { preload: true },
-    },
-    {
-      path: 'widget/wallet',
-      children: [],
-      component: AddressGroupComponent,
-      data: {
-        networkSpecific: true,
-      }
-    },
-    {
-      path: 'preview',
-      children: [
-        {
-          path: '',
-          loadChildren: () => import('@app/previews.module').then(m => m.PreviewsModule)
-        },
-        {
-          path: 'testnet',
-          loadChildren: () => import('@app/previews.module').then(m => m.PreviewsModule)
-        },
-      ],
-    },
-    {
-      path: 'status',
-      data: { networks: ['bitcoin', 'liquid']},
-      component: StatusViewComponent
-    },
-    {
-      path: '',
-      loadChildren: () => import('@app/liquid/liquid-graphs.module').then(m => m.LiquidGraphsModule),
-      data: { preload: true },
-    },
-  ];
-}
-
-if (!window['isMempoolSpaceBuild']) {
-  routes.push({
-    path: '**',
-    redirectTo: ''
-  });
-}
 
 @NgModule({
   imports: [RouterModule.forRoot(routes, {

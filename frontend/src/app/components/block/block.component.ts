@@ -1,3 +1,4 @@
+import { blockAlgorithm, blockSubsidy, SATS_PER_BXL } from '@app/bxl';
 import { Component, OnInit, OnDestroy, ViewChildren, QueryList, ChangeDetectorRef } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
@@ -60,6 +61,7 @@ export class BlockComponent implements OnInit, OnDestroy {
   overviewTransitionDirection: string;
   isLoadingOverview = true;
   error: any;
+  readonly blockAlgorithm = blockAlgorithm;
   blockSubsidy: number;
   fees: number;
   block$: Observable<any>;
@@ -171,7 +173,7 @@ export class BlockComponent implements OnInit, OnDestroy {
               block.extras.minFee = this.getMinBlockFee(block);
               block.extras.maxFee = this.getMaxBlockFee(block);
               if (block?.extras?.reward != undefined) {
-                this.fees = block.extras.reward / 100000000 - this.blockSubsidy;
+                this.fees = (block.extras.totalFees ?? Math.max(0, block.extras.reward - this.blockSubsidy * SATS_PER_BXL)) / SATS_PER_BXL;
               }
             }
           } else if (block.height === this.block?.height) {
@@ -287,12 +289,12 @@ export class BlockComponent implements OnInit, OnDestroy {
         if( this.stateService.network === 'liquid' || this.stateService.network === 'liquidtestnet' ) {
           this.seoService.setDescription($localize`:@@meta.description.liquid.block:See size, weight, fee range, included transactions, and more for Liquid${seoDescriptionNetwork(this.stateService.network)} block ${block.height}:BLOCK_HEIGHT: (${block.id}:BLOCK_ID:).`);
         } else {
-          this.seoService.setDescription($localize`:@@meta.description.bitcoin.block:See size, weight, fee range, included transactions, audit (expected v actual), and more for Bitcoin${seoDescriptionNetwork(this.stateService.network)} block ${block.height}:BLOCK_HEIGHT: (${block.id}:BLOCK_ID:).`);
+          this.seoService.setDescription($localize`:@@meta.description.bitcoin.block:See size, weight, fee range, included transactions, and more for BDLXS${seoDescriptionNetwork(this.stateService.network)} block ${block.height}:BLOCK_HEIGHT: (${block.id}:BLOCK_ID:).`);
         }
         this.isLoadingBlock = false;
         this.setBlockSubsidy();
         if (block?.extras?.reward !== undefined) {
-          this.fees = block.extras.reward / 100000000 - this.blockSubsidy;
+          this.fees = (block.extras.totalFees ?? Math.max(0, block.extras.reward - this.blockSubsidy * SATS_PER_BXL)) / SATS_PER_BXL;
         }
         this.isLoadingOverview = true;
         this.overviewError = null;
@@ -510,9 +512,8 @@ export class BlockComponent implements OnInit, OnDestroy {
   }
 
   // TODO - Refactor this.fees/this.reward for liquid because it is not
-  // used anymore on Bitcoin networks (we use block.extras directly)
   setBlockSubsidy(): void {
-    this.blockSubsidy = 0;
+    this.blockSubsidy = blockSubsidy(this.blockHeight) / SATS_PER_BXL;
   }
 
   toggleShowDetails(): void {

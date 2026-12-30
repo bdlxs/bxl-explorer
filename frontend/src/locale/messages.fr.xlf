@@ -1620,8 +1620,8 @@
         <note priority="1" from="description">accelerator.total-boost</note>
       </trans-unit>
       <trans-unit id="53475bdf4a94f0103f33211d02102859e9a8fe3e" datatype="html">
-        <source>BTC</source>
-        <target>BTC</target>
+        <source>BXL</source>
+        <target>BXL</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/acceleration/acceleration-stats/acceleration-stats.component.html</context>
           <context context-type="linenumber">13</context>
@@ -2340,8 +2340,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.description.bitcoin.address" datatype="html">
-        <source>See mempool transactions, confirmed transactions, balance, and more for <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'Bitcoin'"/><x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> address <x id="INTERPOLATION" equiv-text="this.addressString"/>.</source>
-        <target>Consultez les transactions dans le mempool, les transactions confirmées, le solde, et plus pour l'adresse <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'Bitcoin'"/> <x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> <x id="INTERPOLATION" equiv-text="this.addressString"/>.</target>
+        <source>See mempool transactions, confirmed transactions, balance, and more for <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'BDLXS'"/><x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> address <x id="INTERPOLATION" equiv-text="this.addressString"/>.</source>
+        <target>Consultez les transactions dans le mempool, les transactions confirmées, le solde, et plus pour l'adresse <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'BDLXS'"/> <x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> <x id="INTERPOLATION" equiv-text="this.addressString"/>.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/address/address-preview.component.ts</context>
           <context context-type="linenumber">75</context>
@@ -2850,8 +2850,8 @@
         <note priority="1" from="description">Asset data load error</note>
       </trans-unit>
       <trans-unit id="0ae529953ee15ef7af41fe3a3c30a10de5347f34" datatype="html">
-        <source>BTC Holdings</source>
-        <target>Avoirs BTC</target>
+        <source>BXL Holdings</source>
+        <target>Avoirs BXL</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/balance-widget/balance-widget.component.html</context>
           <context context-type="linenumber">5</context>
@@ -2936,8 +2936,8 @@
         <note priority="1" from="description">mining.avg-block-fee-1m</note>
       </trans-unit>
       <trans-unit id="meta.description.bitcoin.graphs.block-fee-rates" datatype="html">
-        <source>See Bitcoin feerates visualized over time, including minimum and maximum feerates per block along with feerates at various percentiles.</source>
-        <target>Consultez les tarifs Bitcoin visualisés au fil du temps, y compris les tarifs minimum et maximum par bloc ainsi que les tarifs à différents centiles.</target>
+        <source>See BDLXS feerates visualized over time, including minimum and maximum feerates per block along with feerates at various percentiles.</source>
+        <target>Consultez les tarifs BDLXS visualisés au fil du temps, y compris les tarifs minimum et maximum par bloc ainsi que les tarifs à différents centiles.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/block-fee-rates-graph/block-fee-rates-graph.component.ts</context>
           <context context-type="linenumber">74</context>
@@ -2977,8 +2977,8 @@
         <note priority="1" from="description">mining.block-fees</note>
       </trans-unit>
       <trans-unit id="meta.description.bitcoin.graphs.block-fees" datatype="html">
-        <source>See the average mining fees earned per Bitcoin block visualized in BTC and USD over time.</source>
-        <target>Consultez les frais de minage moyens gagnés par bloc Bitcoin visualisés en BTC et en USD au fil du temps.</target>
+        <source>See the average mining fees earned per Bitcoin block visualized in BXL and USD over time.</source>
+        <target>Consultez les frais de minage moyens par bloc, en BXL, au fil du temps.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/block-fees-graph/block-fees-graph.component.ts</context>
           <context context-type="linenumber">71</context>
@@ -3026,7 +3026,7 @@
       </trans-unit>
       <trans-unit id="41545303ec98792b738d6237adbd1f3b54a22196" datatype="html">
         <source>Block Fees Vs Subsidy</source>
-        <target>Frais de bloc vs Subvention</target>
+        <target>Frais de bloc vs Récompense</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/block-fees-subsidy-graph/block-fees-subsidy-graph.component.html</context>
           <context context-type="linenumber">6</context>
@@ -3042,8 +3042,8 @@
         <note priority="1" from="description">mining.block-fees-subsidy-subsidy</note>
       </trans-unit>
       <trans-unit id="meta.description.bitcoin.graphs.block-fees-subsidy" datatype="html">
-        <source>See the mining fees earned per Bitcoin block compared to the Bitcoin block subsidy, visualized in BTC and USD over time.</source>
-        <target>Consultez les frais par bloc Bitcoin par rapport à la subvention du bloc Bitcoin, visualisés en BTC et en USD au fil du temps.</target>
+        <source>See the mining fees earned per Bitcoin block compared to the Bitcoin block subsidy, visualized in BXL and USD over time.</source>
+        <target>Comparez les frais de minage et les récompenses de bloc en BXL au fil du temps.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/block-fees-subsidy-graph/block-fees-subsidy-graph.component.ts</context>
           <context context-type="linenumber">80</context>
@@ -3480,8 +3480,8 @@
         <note priority="1" from="description">mining.block-rewards</note>
       </trans-unit>
       <trans-unit id="meta.description.bitcoin.graphs.block-rewards" datatype="html">
-        <source>See Bitcoin block rewards in BTC and USD visualized over time. Block rewards are the total funds miners earn from the block subsidy and fees.</source>
-        <target>Consultez les récompenses des blocs Bitcoin en BTC et en USD visualisées au fil du temps. Les récompenses globales correspondent au total des fonds que les mineurs gagnent grâce à la récompense de bloc et aux frais.</target>
+        <source>See Bitcoin block rewards in BXL and USD visualized over time. Block rewards are the total funds miners earn from the block subsidy and fees.</source>
+        <target>Consultez les récompenses de minage en BXL, frais compris.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/block-rewards-graph/block-rewards-graph.component.ts</context>
           <context context-type="linenumber">69</context>
@@ -3505,8 +3505,8 @@
         <note priority="1" from="description">mining.block-sizes-weights</note>
       </trans-unit>
       <trans-unit id="meta.description.bitcoin.graphs.block-sizes" datatype="html">
-        <source>See Bitcoin block sizes (MB) and block weights (weight units) visualized over time.</source>
-        <target>Consultez la taille des blocs Bitcoin (Mo) et le poids des blocs (unités de poids) visualisés au fil du temps.</target>
+        <source>See BDLXS block sizes (MB) and block weights (weight units) visualized over time.</source>
+        <target>Consultez la taille des blocs BDLXS (Mo) et le poids des blocs (unités de poids) visualisés au fil du temps.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/block-sizes-weights-graph/block-sizes-weights-graph.component.ts</context>
           <context context-type="linenumber">66</context>
@@ -3661,8 +3661,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.description.bitcoin.block" datatype="html">
-        <source>See size, weight, fee range, included transactions, audit (expected v actual), and more for Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> block <x id="BLOCK_HEIGHT" equiv-text="block.height"/> (<x id="BLOCK_ID" equiv-text="block.id"/>).</source>
-        <target>Consultez la taille, le poids, la fourchette de frais, les transactions incluses, l'audit (attendu et réel) et bien plus encore pour le bloc Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> <x id="BLOCK_HEIGHT" equiv-text="block.height"/> ( <x id="BLOCK_ID" equiv-text="block.id"/>).</target>
+        <source>See size, weight, fee range, included transactions, audit (expected v actual), and more for BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> block <x id="BLOCK_HEIGHT" equiv-text="block.height"/> (<x id="BLOCK_ID" equiv-text="block.id"/>).</source>
+        <target>Consultez la taille, le poids, la fourchette de frais et les transactions incluses dans le bloc BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> <x id="BLOCK_HEIGHT" equiv-text="block.height"/> ( <x id="BLOCK_ID" equiv-text="block.id"/>).</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/block-view/block-view.component.ts</context>
           <context context-type="linenumber">115</context>
@@ -4032,7 +4032,7 @@
       </trans-unit>
       <trans-unit id="a1c8a44428c774facdd0b1e3ae42468c25666367" datatype="html">
         <source>Subsidy + fees</source>
-        <target>Subvention + frais</target>
+        <target>Récompense + frais</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/block/block.component.html</context>
           <context context-type="linenumber">168</context>
@@ -4494,8 +4494,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.description.bitcoin.blocks" datatype="html">
-        <source>See the most recent Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> blocks along with basic stats such as block height, block reward, block size, and more.</source>
-        <target>Consultez les blocs Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> les plus récents ainsi que les statistiques de base telles que la hauteur du bloc, la récompense du bloc, la taille du bloc, etc.</target>
+        <source>See the most recent BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> blocks along with basic stats such as block height, block reward, block size, and more.</source>
+        <target>Consultez les blocs BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> les plus récents ainsi que les statistiques de base telles que la hauteur du bloc, la récompense du bloc, la taille du bloc, etc.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/blocks-list/blocks-list.component.ts</context>
           <context context-type="linenumber">76</context>
@@ -5126,7 +5126,7 @@
       </trans-unit>
       <trans-unit id="8c134e132798ec5053a96a5a077056ace15b08d6" datatype="html">
         <source>New subsidy</source>
-        <target>Nouvelle subvention</target>
+        <target>Nouvelle récompense</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/difficulty/difficulty.component.html</context>
           <context context-type="linenumber">103</context>
@@ -5502,8 +5502,8 @@
         <note priority="1" from="description">mining.hashrate</note>
       </trans-unit>
       <trans-unit id="meta.description.bitcoin.graphs.hashrate" datatype="html">
-        <source>See hashrate and difficulty for the Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.network)"/> network visualized over time.</source>
-        <target>Consultez le taux de hachage et la difficulté du réseau Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.network)"/> visualisés au fil du temps.</target>
+        <source>See hashrate and difficulty for the BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.network)"/> network visualized over time.</source>
+        <target>Consultez le taux de hachage et la difficulté du réseau BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.network)"/> visualisés au fil du temps.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/hashrate-chart/hashrate-chart.component.ts</context>
           <context context-type="linenumber">79</context>
@@ -5530,8 +5530,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.descriptions.bitcoin.graphs.hashrate-pools" datatype="html">
-        <source>See Bitcoin mining pool dominance visualized over time: see how top mining pools' share of total hashrate has fluctuated over time.</source>
-        <target>Visualisez la domination des pools de minage Bitcoin au fil du temps : voyez comment la part des principales pools de minage évolue au fil du temps.</target>
+        <source>See BDLXS mining pool dominance visualized over time: see how top mining pools' share of total hashrate has fluctuated over time.</source>
+        <target>Suivez la part des blocs BDLXS minés par chaque pool.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/hashrates-chart-pools/hashrate-chart-pools.component.ts</context>
           <context context-type="linenumber">76</context>
@@ -5631,8 +5631,8 @@
         <note priority="1" from="description">liquid.non-dust-expired</note>
       </trans-unit>
       <trans-unit id="506d3b3e461d170c39745288b9ea96b9ac9b7f78" datatype="html">
-        <source>Total amount of BTC held in non-dust Federation UTXOs that have expired timelocks</source>
-        <target>Montant total de BTC détenus dans des UTXO non-dust de la Fédération dont les timelocks ont expiré</target>
+        <source>Total amount of BXL held in non-dust Federation UTXOs that have expired timelocks</source>
+        <target>Montant total de BXL détenus dans des UTXO non-dust de la Fédération dont les timelocks ont expiré</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/liquid-reserves-audit/expired-utxos-stats/expired-utxos-stats.component.html</context>
           <context context-type="linenumber">5</context>
@@ -5670,8 +5670,8 @@
         <note priority="1" from="description">liquid.total-expired</note>
       </trans-unit>
       <trans-unit id="a1351919fe237825d7d5844cff22192f88bd1eb4" datatype="html">
-        <source>Total amount of BTC held in Federation UTXOs that have expired timelocks</source>
-        <target>Montant total de BTC détenus dans les UTXO de la Fédération dont les timelocks ont expiré</target>
+        <source>Total amount of BXL held in Federation UTXOs that have expired timelocks</source>
+        <target>Montant total de BXL détenus dans les UTXO de la Fédération dont les timelocks ont expiré</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/liquid-reserves-audit/expired-utxos-stats/expired-utxos-stats.component.html</context>
           <context context-type="linenumber">15</context>
@@ -5852,8 +5852,8 @@
         <note priority="1" from="description">liquid.fund-redemption-tx</note>
       </trans-unit>
       <trans-unit id="4dbfcaee1d2f0308bd20b3b6b6655ba1e04330dc" datatype="html">
-        <source>BTC Address</source>
-        <target>Adresse BTC</target>
+        <source>BXL Address</source>
+        <target>Adresse BXL</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/liquid-reserves-audit/recent-pegs-list/recent-pegs-list.component.html</context>
           <context context-type="linenumber">16</context>
@@ -5915,8 +5915,8 @@
         <note priority="1" from="description">liquid.unpeg</note>
       </trans-unit>
       <trans-unit id="9d89af322d1f011851fd136a01a988aec5691e02" datatype="html">
-        <source>Number of times that the Federation's BTC holdings fall below 95% of the total LBTC supply</source>
-        <target>Nombre de fois où les avoirs BTC de la Fédération passent sous 95 % de l'offre totale de LBTC</target>
+        <source>Number of times that the Federation's BXL holdings fall below 95% of the total LBTC supply</source>
+        <target>Nombre de fois où les avoirs BXL de la Fédération passent sous 95 % de l'offre totale de LBTC</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/liquid-reserves-audit/reserves-ratio-stats/reserves-ratio-stats.component.html</context>
           <context context-type="linenumber">6</context>
@@ -5990,8 +5990,8 @@
         <note priority="1" from="description">shared.as-of-block</note>
       </trans-unit>
       <trans-unit id="meta.description.mempool-block" datatype="html">
-        <source>See stats for <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'Bitcoin'"/><x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> transactions in the mempool: fee range, aggregate size, and more. Mempool blocks are updated in real-time as the network receives new transactions.</source>
-        <target>Consultez les statistiques des transactions <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'Bitcoin'"/><x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> dans la mempool: plage de frais, taille globale, etc. Les blocs mempool sont mis à jour en temps réel à mesure que le réseau reçoit de nouvelles transactions.</target>
+        <source>See stats for <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'BDLXS'"/><x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> transactions in the mempool: fee range, aggregate size, and more. Mempool blocks are updated in real-time as the network receives new transactions.</source>
+        <target>Consultez les statistiques des transactions <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'BDLXS'"/><x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> dans la mempool: plage de frais, taille globale, etc. Les blocs mempool sont mis à jour en temps réel à mesure que le réseau reçoit de nouvelles transactions.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/mempool-block/mempool-block.component.ts</context>
           <context context-type="linenumber">61</context>
@@ -6067,9 +6067,9 @@
         </context-group>
         <note priority="1" from="description">mining.reward-stats</note>
       </trans-unit>
-      <trans-unit id="8527213d7c7dbffe48a45c4d796ae221d419c71a" datatype="html">
-        <source>(144 blocks)</source>
-        <target>(144 blocs)</target>
+      <trans-unit id="bxl.rewardSample" datatype="html">
+        <source>(1440 blocks)</source>
+        <target>(1 440 blocs)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/mining-dashboard/mining-dashboard.component.html</context>
           <context context-type="linenumber">10</context>
@@ -6099,7 +6099,7 @@
       </trans-unit>
       <trans-unit id="meta.description.mining.dashboard" datatype="html">
         <source>Get real-time Bitcoin mining stats like hashrate, difficulty adjustment, block rewards, pool dominance, and more.</source>
-        <target>Obtenez des statistiques minières Bitcoin en temps réel telles que le taux de hachage, l'ajustement de la difficulté, les récompenses de bloc, la domination du pool, etc.</target>
+        <target>Consultez en temps réel le temps de bloc, les récompenses et la répartition des blocs minés sur BDLXS.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/mining-dashboard/mining-dashboard.component.ts</context>
           <context context-type="linenumber">31</context>
@@ -6174,7 +6174,7 @@
       </trans-unit>
       <trans-unit id="4e338e7daa64c7a074cee3824fbd7425e5b7c9a5" datatype="html">
         <source>Pools Luck</source>
-        <target>Chance dans les piscines</target>
+        <target>Chance des pools</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/pool-ranking/pool-ranking.component.html</context>
           <context context-type="linenumber">9</context>
@@ -6205,7 +6205,7 @@
       </trans-unit>
       <trans-unit id="ade0bf412a0fae1e4672505fc1fa79ade185db05" datatype="html">
         <source>Pools Count</source>
-        <target>Nombre de piscines</target>
+        <target>Nombre de pools</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/pool-ranking/pool-ranking.component.html</context>
           <context context-type="linenumber">17</context>
@@ -6345,8 +6345,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.description.bitcoin.graphs.pool-ranking" datatype="html">
-        <source>See the top Bitcoin mining pools ranked by number of blocks mined, over your desired timeframe.</source>
-        <target>Consultez les meilleurs pools de minage Bitcoin classés par nombre de blocs extraits, sur la période souhaitée.</target>
+        <source>See the top BDLXS mining pools ranked by number of blocks mined, over your desired timeframe.</source>
+        <target>Consultez les meilleurs pools de minage BDLXS classés par nombre de blocs extraits, sur la période souhaitée.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/pool-ranking/pool-ranking.component.ts</context>
           <context context-type="linenumber">61</context>
@@ -6828,8 +6828,8 @@
         <note priority="1" from="description">test-tx.rejection-reason</note>
       </trans-unit>
       <trans-unit id="meta.description.push-tx" datatype="html">
-        <source>Broadcast a transaction to the <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'Bitcoin'"/><x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> network using the transaction's hash.</source>
-        <target>Diffusez une transaction sur le réseau <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'Bitcoin'"/><x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> en utilisant le hachage de la transaction.</target>
+        <source>Broadcast a transaction to the <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'BDLXS'"/><x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> network using the transaction's hash.</source>
+        <target>Diffusez une transaction sur le réseau <x id="PH" equiv-text="this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet'?'Liquid':'BDLXS'"/><x id="PH_1" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> en utilisant le hachage de la transaction.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/push-transaction/push-transaction.component.ts</context>
           <context context-type="linenumber">59</context>
@@ -6858,8 +6858,8 @@
         <note priority="1" from="description">rbf.no-replacements-yet</note>
       </trans-unit>
       <trans-unit id="meta.description.rbf-list" datatype="html">
-        <source>See the most recent RBF replacements on the Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> network, updated in real-time.</source>
-        <target>Découvrez les remplacements RBF les plus récents sur le réseau Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/>, mis à jour en temps réel.</target>
+        <source>See the most recent RBF replacements on the BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> network, updated in real-time.</source>
+        <target>Découvrez les remplacements RBF les plus récents sur le réseau BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/>, mis à jour en temps réel.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/rbf-list/rbf-list.component.ts</context>
           <context context-type="linenumber">63</context>
@@ -6940,27 +6940,27 @@
         </context-group>
         <note priority="1" from="description">mining.rewards</note>
       </trans-unit>
-      <trans-unit id="79b0842a2010172290ad09062bf51f09d8842f65" datatype="html">
-        <source>Amount being paid to miners in the past 144 blocks</source>
-        <target>Montant versé aux mineurs dans les 144 derniers blocs</target>
+      <trans-unit id="bxl.rewardTotalTooltip" datatype="html">
+        <source>Amount being paid to miners in the past 1440 blocks</source>
+        <target>Montant versé aux mineurs dans les 1 440 derniers blocs</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/reward-stats/reward-stats.component.html</context>
           <context context-type="linenumber">6</context>
         </context-group>
         <note priority="1" from="description">mining.rewards-desc</note>
       </trans-unit>
-      <trans-unit id="a0d4ab5b063e7be1c9ea980f5fd6ce1b5384ad0b" datatype="html">
-        <source>Average fees per block in the past 144 blocks</source>
-        <target>Frais moyens par bloc au cours des 144 derniers blocs</target>
+      <trans-unit id="bxl.feePerBlockTooltip" datatype="html">
+        <source>Average fees per block in the past 1440 blocks</source>
+        <target>Frais moyens par bloc au cours des 1 440 derniers blocs</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/reward-stats/reward-stats.component.html</context>
           <context context-type="linenumber">18</context>
         </context-group>
         <note priority="1" from="description">mining.fees-per-block-desc</note>
       </trans-unit>
-      <trans-unit id="0705223420d290a218e4ed83bd4d904454a9cee8" datatype="html">
-        <source>BTC/block</source>
-        <target>BTC/bloc</target>
+      <trans-unit id="bxl.perBlock" datatype="html">
+        <source>BXL/block</source>
+        <target>BXL/bloc</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/reward-stats/reward-stats.component.html</context>
           <context context-type="linenumber">21</context>
@@ -6985,9 +6985,9 @@
         </context-group>
         <note priority="1" from="description">mining.average-fee</note>
       </trans-unit>
-      <trans-unit id="8be96dc461529381c812f64962c62f4228d01470" datatype="html">
-        <source>Fee paid on average for each transaction in the past 144 blocks</source>
-        <target>Frais payés en moyenne pour chaque transaction au cours des 144 derniers blocs</target>
+      <trans-unit id="bxl.feePerTxTooltip" datatype="html">
+        <source>Fee paid on average for each transaction in the past 1440 blocks</source>
+        <target>Frais payés en moyenne pour chaque transaction au cours des 1 440 derniers blocs</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/reward-stats/reward-stats.component.html</context>
           <context context-type="linenumber">31</context>
@@ -7298,8 +7298,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.description.stale-chain-tips" datatype="html">
-        <source>See the most recent stale chain tips on the Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> network.</source>
-        <target>Voir les extrémités de chaînes orphelines les plus récentes sur le réseau <x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> Bitcoin.</target>
+        <source>See the most recent stale chain tips on the BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> network.</source>
+        <target>Voir les extrémités de chaînes orphelines les plus récentes sur le réseau <x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> BDLXS.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/stale-list/stale-list.component.ts</context>
           <context context-type="linenumber">63</context>
@@ -8037,8 +8037,8 @@
         <note priority="1" from="meaning">transaction.sigops</note>
       </trans-unit>
       <trans-unit id="meta.description.preview-tx" datatype="html">
-        <source>Preview a transaction to the Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> network using the transaction's raw hex data.</source>
-        <target>Prévisualisez une transaction sur le réseau Bitcoin<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> en utilisant les données hex de la transaction.</target>
+        <source>Preview a transaction to the BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> network using the transaction's raw hex data.</source>
+        <target>Prévisualisez une transaction sur le réseau BDLXS<x id="PH" equiv-text="seoDescriptionNetwork(this.stateService.network)"/> en utilisant les données hex de la transaction.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/transaction/transaction-raw.component.ts</context>
           <context context-type="linenumber">91</context>
@@ -8120,9 +8120,9 @@
         </context-group>
         <note priority="1" from="description">transaction.poison.warning</note>
       </trans-unit>
-      <trans-unit id="7d745f2569c4ddc2992529f00ed991e36dada39a" datatype="html">
-        <source>(Newly Generated Coins)</source>
-        <target>(Nouveaux bitcoins générés)</target>
+      <trans-unit id="bxl.newlyGenerated" datatype="html">
+        <source>(Newly generated BXL)</source>
+        <target>(Nouveaux BXL générés)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/transactions-list/transactions-list.component.html</context>
           <context context-type="linenumber">90</context>
@@ -8368,8 +8368,8 @@
         <note priority="1" from="description">dashboard.treasury-leaderboard</note>
       </trans-unit>
       <trans-unit id="bcde4e77600723b4032d3bffe5e44386fa824b47" datatype="html">
-        <source>BTC Balance</source>
-        <target>Solde BTC</target>
+        <source>BXL Balance</source>
+        <target>Solde BXL</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/treasuries/treasuries.component.html</context>
           <context context-type="linenumber">19</context>
@@ -8670,8 +8670,8 @@
         <note priority="1" from="description">shared.wallet</note>
       </trans-unit>
       <trans-unit id="27f315de9bee14d550b7dd052a4bc49948ddca42" datatype="html">
-        <source>Balance (BTC)</source>
-        <target>Solde (BTC)</target>
+        <source>Balance (BXL)</source>
+        <target>Solde (BXL)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/wallet/wallet-preview.component.html</context>
           <context context-type="linenumber">17</context>
@@ -8751,8 +8751,8 @@
         <note priority="1" from="description">liquid.federation-expired-utxos</note>
       </trans-unit>
       <trans-unit id="9f88381443e277aca8bb50a8d0a338ab6cf2a68b" datatype="html">
-        <source>LBTC Supply Against BTC Holdings</source>
-        <target>Offre de LBTC par rapport aux avoirs en BTC</target>
+        <source>LBTC Supply Against BXL Holdings</source>
+        <target>Offre de LBTC par rapport aux avoirs en BXL</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dashboard/dashboard.component.html</context>
           <context context-type="linenumber">184</context>
@@ -10300,8 +10300,8 @@
         <note priority="1" from="description">lightning.share</note>
       </trans-unit>
       <trans-unit id="meta.description.lightning.nodes-country-overview" datatype="html">
-        <source>See a geographical breakdown of the Lightning network: how many Lightning nodes are hosted in countries around the world, aggregate BTC capacity for each country, and more.</source>
-        <target>Consultez une répartition géographique du réseau Lightning : combien de nœuds Lightning sont hébergés dans les pays du monde, capacité BTC globale pour chaque pays, et plus encore.</target>
+        <source>See a geographical breakdown of the Lightning network: how many Lightning nodes are hosted in countries around the world, aggregate BXL capacity for each country, and more.</source>
+        <target>Consultez une répartition géographique du réseau Lightning : combien de nœuds Lightning sont hébergés dans les pays du monde, capacité BXL globale pour chaque pays, et plus encore.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/lightning/nodes-per-country-chart/nodes-per-country-chart.component.ts</context>
           <context context-type="linenumber">48</context>
@@ -10328,8 +10328,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="7032954508645880700" datatype="html">
-        <source><x id="PH" equiv-text="this.amountShortenerPipe.transform(country.capacity / 100000000, 2)"/> BTC capacity</source>
-        <target>Capacité de <x id="PH" equiv-text="this.amountShortenerPipe.transform(country.capacity / 100000000, 2)"/> BTC</target>
+        <source><x id="PH" equiv-text="this.amountShortenerPipe.transform(country.capacity / 100000000, 2)"/> BXL capacity</source>
+        <target>Capacité de <x id="PH" equiv-text="this.amountShortenerPipe.transform(country.capacity / 100000000, 2)"/> BXL</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/lightning/nodes-per-country-chart/nodes-per-country-chart.component.ts</context>
           <context context-type="linenumber">106</context>
@@ -10454,16 +10454,16 @@
         <note priority="1" from="description">lightning.top-100-isp-ln</note>
       </trans-unit>
       <trans-unit id="meta.description.lightning.nodes-per-isp" datatype="html">
-        <source>Browse the top 100 ISPs hosting Lightning nodes along with stats like total number of nodes per ISP, aggregate BTC capacity per ISP, and more</source>
-        <target>Parcourez les 100 principaux FAI hébergeant des nœuds Lightning ainsi que des statistiques telles que le nombre total de nœuds par FAI, la capacité BTC globale par FAI, et bien plus encore.</target>
+        <source>Browse the top 100 ISPs hosting Lightning nodes along with stats like total number of nodes per ISP, aggregate BXL capacity per ISP, and more</source>
+        <target>Parcourez les 100 principaux FAI hébergeant des nœuds Lightning ainsi que des statistiques telles que le nombre total de nœuds par FAI, la capacité BXL globale par FAI, et bien plus encore.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/lightning/nodes-per-isp-chart/nodes-per-isp-chart.component.ts</context>
           <context context-type="linenumber">55</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3627306100664959238" datatype="html">
-        <source><x id="PH" equiv-text="this.amountShortenerPipe.transform(isp[2] / 100000000, 2)"/> BTC</source>
-        <target> <x id="PH" equiv-text="this.amountShortenerPipe.transform(isp[2] / 100000000, 2)"/> BTC</target>
+        <source><x id="PH" equiv-text="this.amountShortenerPipe.transform(isp[2] / 100000000, 2)"/> BXL</source>
+        <target> <x id="PH" equiv-text="this.amountShortenerPipe.transform(isp[2] / 100000000, 2)"/> BXL</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/lightning/nodes-per-isp-chart/nodes-per-isp-chart.component.ts</context>
           <context context-type="linenumber">165</context>
@@ -10581,8 +10581,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.description.lightning.ranking.liquidity" datatype="html">
-        <source>See Lightning nodes with the most BTC liquidity deployed along with high-level stats like number of open channels, location, node age, and more.</source>
-        <target>Consultez les nœuds Lightning avec le plus de liquidité BTC déployé ainsi que des statistiques de haut niveau telles que le nombre de canaux ouverts, l'emplacement, l'âge du nœud, etc.</target>
+        <source>See Lightning nodes with the most BXL liquidity deployed along with high-level stats like number of open channels, location, node age, and more.</source>
+        <target>Consultez les nœuds Lightning avec le plus de liquidité BXL déployé ainsi que des statistiques de haut niveau telles que le nombre de canaux ouverts, l'emplacement, l'âge du nœud, etc.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/lightning/nodes-ranking/top-nodes-per-capacity/top-nodes-per-capacity.component.ts</context>
           <context context-type="linenumber">36</context>
@@ -11488,6 +11488,130 @@
           <context context-type="sourcefile">src/app/shared/script.utils.ts</context>
           <context context-type="linenumber">173</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="bxl.name" datatype="html">
+        <source>BXL Explorer</source>
+        <target>Explorateur BXL</target>
+      </trans-unit>
+      <trans-unit id="bxl.description" datatype="html">
+        <source>Explore BDLXS blocks, transactions, and addresses.</source>
+        <target>Explorez les blocs, les transactions et les adresses de BDLXS.</target>
+      </trans-unit>
+      <trans-unit id="bxl.source" datatype="html">
+        <source>Source code (AGPL-3.0)</source>
+        <target>Code source (AGPL-3.0)</target>
+      </trans-unit>
+      <trans-unit id="bxl.attribution" datatype="html">
+        <source>Based on the open source mempool project</source>
+        <target>Basé sur le projet libre mempool</target>
+      </trans-unit>
+      <trans-unit id="bxl.blockTiming" datatype="html">
+        <source>Block timing and rewards</source>
+        <target>Temps de bloc et récompenses</target>
+      </trans-unit>
+      <trans-unit id="bxl.averageBlockTime" datatype="html">
+        <source>Average block time</source>
+        <target>Temps de bloc moyen</target>
+      </trans-unit>
+      <trans-unit id="bxl.blocksToHalving" datatype="html">
+        <source>Blocks until next halving</source>
+        <target>Blocs avant la réduction</target>
+      </trans-unit>
+      <trans-unit id="bxl.currentReward" datatype="html">
+        <source>Current reward</source>
+        <target>Récompense actuelle</target>
+      </trans-unit>
+      <trans-unit id="bxl.rewardAfterHalving" datatype="html">
+        <source>Reward after halving</source>
+        <target>Récompense après réduction</target>
+      </trans-unit>
+      <trans-unit id="bxl.powAlgorithm" datatype="html">
+        <source>Proof-of-work algorithm</source>
+        <target>Algorithme de preuve de travail</target>
+      </trans-unit>
+      <trans-unit id="bxl.transactionFilters" datatype="html">
+        <source>Transaction filters</source>
+        <target>Filtres de transactions</target>
+      </trans-unit>
+      <trans-unit id="bxl.genesis" datatype="html">
+        <source>Genesis</source>
+        <target>Bloc de genèse</target>
+      </trans-unit>
+      <trans-unit id="bxl.reward25" datatype="html">
+        <source>25 BXL reward</source>
+        <target>Récompense de 25 BXL</target>
+      </trans-unit>
+      <trans-unit id="bxl.lowerDifficulty" datatype="html">
+        <source>Lower minimum difficulty</source>
+        <target>Baisse de la difficulté minimale</target>
+      </trans-unit>
+      <trans-unit id="bxl.halving" datatype="html">
+        <source>Halving</source>
+        <target>Division par deux de la récompense</target>
+      </trans-unit>
+      <trans-unit id="bxl.shaHashrateDifficulty" datatype="html">
+        <source>SHA-256d hashrate &amp; difficulty</source>
+        <target>Taux de hachage et difficulté SHA-256d</target>
+      </trans-unit>
+      <trans-unit id="bxl.shaHashrateWeek" datatype="html">
+        <source>SHA-256d hashrate (1w)</source>
+        <target>Taux de hachage SHA-256d (1 sem.)</target>
+      </trans-unit>
+      <trans-unit id="bxl.shaHashrateDay" datatype="html">
+        <source>SHA-256d hashrate (24h)</source>
+        <target>Taux de hachage SHA-256d (24 h)</target>
+      </trans-unit>
+      <trans-unit id="bxl.shaHashrate" datatype="html">
+        <source>SHA-256d hashrate</source>
+        <target>Taux de hachage SHA-256d</target>
+      </trans-unit>
+      <trans-unit id="bxl.searchPlaceholder" datatype="html">
+        <source>Search blocks, transactions, and addresses</source>
+        <target>Rechercher des blocs, transactions et adresses</target>
+      </trans-unit>
+      <trans-unit id="bxl.immatureCoinbase" datatype="html">
+        <source>Immature coinbase</source>
+        <target>Récompense de minage non mature</target>
+      </trans-unit>
+      <trans-unit id="bxl.mempoolVsize" datatype="html">
+        <source>Mempool virtual size</source>
+        <target>Transactions en attente</target>
+      </trans-unit>
+      <trans-unit id="bxl.upcomingBlock" datatype="html">
+        <source><x id="INTERPOLATION"/> in 1 block!</source>
+        <target><x id="INTERPOLATION"/> dans 1 bloc !</target>
+      </trans-unit>
+      <trans-unit id="bxl.upcomingBlocks" datatype="html">
+        <source><x id="INTERPOLATION"/> in <x id="INTERPOLATION_1"/> blocks!</source>
+        <target><x id="INTERPOLATION"/> dans <x id="INTERPOLATION_1"/> blocs !</target>
+      </trans-unit>
+      <trans-unit id="bxl.algorithm" datatype="html">
+        <source>Algorithm</source>
+        <target>Algorithme</target>
+      </trans-unit>
+      <trans-unit id="bxl.noRecentTransactions" datatype="html">
+        <source>No recent transactions</source>
+        <target>Aucune transaction récente</target>
+      </trans-unit>
+      <trans-unit id="bxl.noBlockFees" datatype="html">
+        <source>No fees</source>
+        <target>Sans frais</target>
+      </trans-unit>
+      <trans-unit id="bxl.blockTimeMinutes" datatype="html">
+        <source><x id="INTERPOLATION"/> min&#160;</source>
+        <target><x id="INTERPOLATION"/> min&#160;</target>
+      </trans-unit>
+      <trans-unit id="bxl.blockTimeSeconds" datatype="html">
+        <source><x id="INTERPOLATION"/> s</source>
+        <target><x id="INTERPOLATION"/> s</target>
+      </trans-unit>
+      <trans-unit id="bxl.rewardSeries" datatype="html">
+        <source>Reward</source>
+        <target>Récompense</target>
+      </trans-unit>
+      <trans-unit id="bxl.feesSeries" datatype="html">
+        <source>Fees</source>
+        <target>Frais</target>
       </trans-unit>
     </body>
   </file>

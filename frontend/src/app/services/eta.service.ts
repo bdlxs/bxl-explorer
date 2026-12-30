@@ -1,3 +1,4 @@
+import { BLOCK_TARGET_MS } from '@app/bxl';
 import { Injectable } from '@angular/core';
 import { AccelerationPosition, CpfpInfo, DifficultyAdjustment, MempoolPosition, SinglePoolStats } from '@interfaces/node-api.interface';
 import { StateService } from '@app/services/state.service';
@@ -115,7 +116,7 @@ export class EtaService {
     accelerationPositions: AccelerationPosition[],
   ): ETA | null {
     // return this.calculateETA(tx, this.accelerationPositions, position, mempoolBlocks, da, isAccelerated)
-    if (!tx || !mempoolBlocks) {
+    if (!tx || !mempoolBlocks?.length) {
       return null;
     }
     const now = Date.now();
@@ -136,17 +137,12 @@ export class EtaService {
       };
     }
 
-    // difficulty adjustment estimate is required to know avg block time on non-Liquid networks
-    if (!da) {
-      return null;
-    }
-
     if (!isAccelerated) {
       const blocks = mempoolPosition.block + 1;
-      const wait = da.adjustedTimeAvg * (mempoolPosition.block + 1);
+      const wait = (da?.adjustedTimeAvg ?? BLOCK_TARGET_MS) * blocks;
       return {
         now,
-        time: wait + now + da.timeOffset,
+        time: wait + now + (da?.timeOffset ?? 0),
         wait,
         blocks,
       };
@@ -154,7 +150,7 @@ export class EtaService {
       // accelerated transactions
 
       // mining stats are required for pool hashrate weightings
-      if (!miningStats) {
+      if (!da || !miningStats) {
         return null;
       }
       // acceleration positions are required
@@ -232,7 +228,7 @@ export class EtaService {
     da: DifficultyAdjustment,
     cpfpInfo: CpfpInfo | null,
   ): ETA | null {
-    if (!tx || !mempoolBlocks) {
+    if (!tx || !mempoolBlocks?.length) {
       return null;
     }
     const now = Date.now();
@@ -243,16 +239,11 @@ export class EtaService {
       return null;
     }
 
-    // difficulty adjustment estimate is required to know avg block time on non-Liquid networks
-    if (!da) {
-      return null;
-    }
-
     const blocks = mempoolPosition.block + 1;
-    const wait = da.adjustedTimeAvg * (mempoolPosition.block + 1);
+    const wait = (da?.adjustedTimeAvg ?? BLOCK_TARGET_MS) * blocks;
     return {
       now,
-      time: wait + now + da.timeOffset,
+      time: wait + now + (da?.timeOffset ?? 0),
       wait,
       blocks,
     };

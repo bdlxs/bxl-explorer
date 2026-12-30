@@ -1,3 +1,4 @@
+import { blockAlgorithm } from '@app/bxl';
 import { Component, OnInit, ChangeDetectionStrategy, Input, ChangeDetectorRef, Inject, LOCALE_ID } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, combineLatest, Observable, timer, of, Subscription } from 'rxjs';
@@ -19,6 +20,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BlocksList implements OnInit {
+  readonly blockAlgorithm = blockAlgorithm;
   @Input() widget: boolean = false;
 
   blocks$: Observable<BlockExtended[]> = undefined;
@@ -73,7 +75,7 @@ export class BlocksList implements OnInit {
       if( this.stateService.network==='liquid'||this.stateService.network==='liquidtestnet' ) {
         this.seoService.setDescription($localize`:@@meta.description.liquid.blocks:See the most recent Liquid${seoDescriptionNetwork(this.stateService.network)} blocks along with basic stats such as block height, block size, and more.`);
       } else {
-        this.seoService.setDescription($localize`:@@meta.description.bitcoin.blocks:See the most recent Bitcoin${seoDescriptionNetwork(this.stateService.network)} blocks along with basic stats such as block height, block reward, block size, and more.`);
+        this.seoService.setDescription($localize`:@@meta.description.bitcoin.blocks:See the most recent BDLXS${seoDescriptionNetwork(this.stateService.network)} blocks along with basic stats such as block height, block reward, block size, and more.`);
       }
 
       this.blocksCountInitializedSubscription = combineLatest([this.blocksCountInitialized$, this.route.params]).pipe(

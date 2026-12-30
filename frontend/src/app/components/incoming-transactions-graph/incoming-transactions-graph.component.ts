@@ -142,7 +142,7 @@ export class IncomingTransactionsGraphComponent implements OnInit, OnChanges, On
           width: 2,
         },
         data: [{
-          yAxis: 1667,
+          yAxis: this.stateService.targetVBytesPerSecond,
           label: {
             show: false,
             color: '#ffffff',
@@ -280,11 +280,11 @@ export class IncomingTransactionsGraphComponent implements OnInit, OnChanges, On
         right: 10,
         pieces: [{
           gt: 0,
-          lte: 1667,
+          lte: this.stateService.targetVBytesPerSecond,
           color: '#7CB342'
         },
         {
-          gt: 1667,
+          gt: this.stateService.targetVBytesPerSecond,
           lte: 2000,
           color: '#FDD835'
         },

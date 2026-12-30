@@ -1,0 +1,3 @@
+- `mempool-config.json`: example settings of the backend. `DATABASE.SOCKET` can replace the TCP connection.
+- `pools-v2.json`: the pools and the text they leave in their blocks. Restart the backend after a change.
+- `serveur.mjs PAGES [port] [backend] [bridge]`: serves the pages and passes the API calls and the websocket on. It only listens on 127.0.0.1.

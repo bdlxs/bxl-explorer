@@ -263,9 +263,9 @@ export function selectPowerOfTen(val: number, multiplier = 1): { divider: number
 
 const featureActivation = {
   mainnet: {
-    rbf: 399701,
-    segwit: 477120,
-    taproot: 709632,
+    rbf: 0,
+    segwit: 0,
+    taproot: 0,
   },
   testnet: {
     rbf: 720255,

@@ -1,3 +1,4 @@
+import DifficultyAdjustmentsRepository from '../repositories/DifficultyAdjustmentsRepository';
 import config from '../config';
 import bitcoinApi, { bitcoinCoreApi } from './bitcoin/bitcoin-api-factory';
 import logger from '../logger';
@@ -21,14 +22,12 @@ import BlocksSummariesRepository from '../repositories/BlocksSummariesRepository
 import BlocksAuditsRepository from '../repositories/BlocksAuditsRepository';
 import cpfpRepository from '../repositories/CpfpRepository';
 import mining from './mining/mining';
-import DifficultyAdjustmentsRepository from '../repositories/DifficultyAdjustmentsRepository';
 import PricesRepository from '../repositories/PricesRepository';
 import priceUpdater from '../tasks/price-updater';
 import chainTips from './chain-tips';
 import websocketHandler from './websocket-handler';
 import redisCache from './redis-cache';
 import rbfCache from './rbf-cache';
-import { calcBitsDifference } from './difficulty-adjustment';
 import AccelerationRepository from '../repositories/AccelerationRepository';
 import { calculateFastBlockCpfp, calculateGoodBlockCpfp } from './cpfp';
 import mempool from './mempool';
@@ -41,10 +40,6 @@ class Blocks {
   private blocks: BlockExtended[] = [];
   private blockSummaries: BlockSummary[] = [];
   private currentBlockHeight = 0;
-  private currentBits = 0;
-  private lastDifficultyAdjustmentTime = 0;
-  private previousDifficultyRetarget = 0;
-  private quarterEpochBlockTime: number | null = null;
   private newBlockCallbacks: ((block: BlockExtended, txIds: string[], transactions: TransactionExtended[]) => void)[] = [];
   private newAsyncBlockCallbacks: ((block: BlockExtended, txIds: string[], transactions: MempoolTransactionExtended[]) => Promise<void>)[] = [];
   private classifyingBlocks: boolean = false;
@@ -320,7 +315,7 @@ class Blocks {
       extras.coinbaseSignatureAscii = null;
     }
 
-    const header = await bitcoinClient.getBlockHeader(block.id, false);
+    const header = await bitcoinApi.$getBlockHeader(block.id);
     extras.header = header;
 
     const coinStatsIndex = indexer.isCoreIndexReady('coinstatsindex');
@@ -386,17 +381,17 @@ class Blocks {
   }
 
   private async $getBlockStats(block: IEsploraApi.Block, transactions: TransactionExtended[]): Promise<IBitcoinApi.BlockStats> {
-    if (!block.stale) {
+    if (!block.stale && config.MEMPOOL.BACKEND !== 'esplora') {
       return bitcoinClient.getBlockStats(block.id);
     }
 
     // TODO: make these match the definitions used by the RPC response
-    const totalFee = transactions.reduce((acc, tx) => acc + tx.fee, 0);
+    const totalFee = transactions.reduce((acc, tx) => acc + (tx.fee || 0), 0);
     const totalVsize = transactions.reduce((acc, tx) => acc + tx.vsize, 0);
     const totalReward = transactions[0].vout.reduce((acc, vout) => acc + vout.value, 0);
-    const sortedByFee = transactions.sort((a, b) => a.fee - b.fee);
-    const sortedByVsize = transactions.sort((a, b) => a.vsize - b.vsize);
-    const sortedByFeerate = transactions.sort((a, b) => (a.fee / a.weight) - (b.fee / b.weight));
+    const sortedByFee = [...transactions].sort((a, b) => a.fee - b.fee);
+    const sortedByVsize = [...transactions].sort((a, b) => a.vsize - b.vsize);
+    const sortedByFeerate = [...transactions].sort((a, b) => (a.fee / a.weight) - (b.fee / b.weight));
     const sortedFeerates = sortedByFeerate.map(tx => (tx.fee / (tx.weight / 4)));
     const avgfee = totalFee / transactions.length;
     const avgfeerate = totalFee / (block.weight / 4);
@@ -413,9 +408,10 @@ class Blocks {
     const ins = transactions.reduce((acc, tx) => acc + tx.vin.length, 0);
     const outs = transactions.reduce((acc, tx) => acc + tx.vout.length, 0);
     const subsidy = totalReward - totalFee;
-    const swtotal_size = 0;
-    const swtotal_weight = 0;
-    const swtxs = 0;
+    const witnessTxs = transactions.filter(tx => tx.vin.some(input => input.witness?.length));
+    const swtotal_size = witnessTxs.reduce((sum, tx) => sum + tx.size, 0);
+    const swtotal_weight = witnessTxs.reduce((sum, tx) => sum + tx.weight, 0);
+    const swtxs = witnessTxs.length;
     const time = block.timestamp;
     const total_out = transactions.reduce((acc, tx) => acc + tx.vout.reduce((acc, vout) => acc + vout.value, 0), 0);
     const total_size = block.size;
@@ -430,7 +426,7 @@ class Blocks {
       avgfeerate,
       avgtxsize,
       blockhash: block.id,
-      feerate_percentiles: [minfeerate, sortedFeerates[Math.floor(transactions.length / 4)], medianfee, sortedFeerates[Math.floor(transactions.length * 3 / 4)], maxfeerate],
+      feerate_percentiles: [minfeerate, sortedFeerates[Math.floor(transactions.length / 4)], sortedFeerates[Math.floor(transactions.length / 2)], sortedFeerates[Math.floor(transactions.length * 3 / 4)], maxfeerate],
       height: block.height,
       ins,
       maxfee,
@@ -466,7 +462,7 @@ class Blocks {
    * @asyncUnsafe
    */
   private async $findBlockMiner(txMinerInfo: TransactionMinerInfo | undefined): Promise<PoolTag> {
-    if (txMinerInfo === undefined || txMinerInfo.vout.length < 1) {
+    if (!config.MEMPOOL.POOLS_JSON_PATH || txMinerInfo === undefined || txMinerInfo.vout.length < 1) {
       if (config.DATABASE.ENABLED === true) {
         return await poolsRepository.$getUnknownPool();
       } else {
@@ -904,7 +900,7 @@ class Blocks {
           }
           const blockHash = await bitcoinApi.$getBlockHash(blockHeight);
           const block: IEsploraApi.Block = await bitcoinApi.$getBlock(blockHash);
-          const transactions = await this.$getTransactionsExtended(blockHash, block.height, block.timestamp, !block.stale, null, true, block.stale);
+          const transactions = await this.$getTransactionsExtended(blockHash, block.height, block.timestamp, config.MEMPOOL.BACKEND !== 'esplora' && !block.stale, null, true, block.stale);
           const blockExtended = await this.$getBlockExtended(block, transactions);
 
           newlyIndexed++;
@@ -976,8 +972,7 @@ class Blocks {
 
     let fastForwarded = false;
     let handledBlocks = 0;
-    const lastBlockHeight = this.currentBlockHeight;
-    const blockHeightTip = await bitcoinCoreApi.$getBlockHeightTip();
+    const blockHeightTip = await bitcoinApi.$getBlockHeightTip();
     this.updateTimerProgress(timer, 'got block height tip');
 
     if (this.blocks.length === 0) {
@@ -994,64 +989,15 @@ class Blocks {
       indexer.reindex(); // Make sure to index the skipped blocks #1619
     }
 
-    if (!this.lastDifficultyAdjustmentTime) {
-      const blockchainInfo = await bitcoinClient.getBlockchainInfo();
-      this.updateTimerProgress(timer, 'got blockchain info for initial difficulty adjustment');
-      if (blockchainInfo.blocks === blockchainInfo.headers) {
-        const heightDiff = blockHeightTip % 2016;
-        const blockHash = await bitcoinApi.$getBlockHash(blockHeightTip - heightDiff);
-        this.updateTimerProgress(timer, 'got block hash for initial difficulty adjustment');
-        const block: IEsploraApi.Block = await bitcoinApi.$getBlock(blockHash);
-        this.updateTimerProgress(timer, 'got block for initial difficulty adjustment');
-        this.lastDifficultyAdjustmentTime = block.timestamp;
-        this.currentBits = block.bits;
-
-        if (blockHeightTip >= 2016) {
-          const previousPeriodBlockHash = await bitcoinApi.$getBlockHash(blockHeightTip - heightDiff - 2016);
-          this.updateTimerProgress(timer, 'got previous block hash for initial difficulty adjustment');
-          const previousPeriodBlock: IEsploraApi.Block = await bitcoinApi.$getBlock(previousPeriodBlockHash);
-          this.updateTimerProgress(timer, 'got previous block for initial difficulty adjustment');
-          if (['liquid', 'liquidtestnet'].includes(config.MEMPOOL.NETWORK)) {
-            this.previousDifficultyRetarget = NaN;
-          } else {
-            this.previousDifficultyRetarget = calcBitsDifference(previousPeriodBlock.bits, block.bits);
-          }
-          logger.debug(`Initial difficulty adjustment data set.`);
-        }
-      } else {
-        logger.debug(`Blockchain headers (${blockchainInfo.headers}) and blocks (${blockchainInfo.blocks}) not in sync. Waiting...`);
-      }
-    }
-
-    const heightChanged = lastBlockHeight !== this.currentBlockHeight;
-    // make sure to update the quarter epoch block time now if we won't do it inside the loop
-    if (this.currentBlockHeight >= blockHeightTip && (heightChanged || this.quarterEpochBlockTime == null)) {
-      await this.updateQuarterEpochBlockTime();
-    }
-
     while (this.currentBlockHeight < blockHeightTip) {
-      if (this.currentBlockHeight === 0) {
-        this.currentBlockHeight = blockHeightTip;
-        await this.updateQuarterEpochBlockTime();
-      } else {
-        this.currentBlockHeight++;
-        await this.updateQuarterEpochBlockTime();
-        logger.debug(`New block found (#${this.currentBlockHeight})!`);
-      }
+      this.currentBlockHeight++;
+      logger.debug(`New block found (#${this.currentBlockHeight})!`);
 
       this.updateTimerProgress(timer, `getting block data for ${this.currentBlockHeight}`);
-      const blockHash = await bitcoinCoreApi.$getBlockHash(this.currentBlockHeight);
-      const verboseBlock = await bitcoinClient.getBlock(blockHash, 2);
-      const block = BitcoinApi.convertBlock(verboseBlock);
-      const txIds: string[] = verboseBlock.tx.map(tx => tx.txid);
+      const blockHash = await bitcoinApi.$getBlockHash(this.currentBlockHeight);
+      const block = await bitcoinApi.$getBlock(blockHash);
+      const txIds = await bitcoinApi.$getTxIdsForBlock(blockHash);
       const transactions = await this.$getTransactionsExtended(blockHash, block.height, block.timestamp, false, txIds, false, true) as MempoolTransactionExtended[];
-
-      // fill in missing transaction fee data from verboseBlock
-      for (let i = 0; i < transactions.length; i++) {
-        if (!transactions[i].fee && transactions[i].txid === verboseBlock.tx[i].txid) {
-          transactions[i].fee = (verboseBlock.tx[i].fee * 100_000_000) || 0;
-        }
-      }
 
       let accelerations = Object.values(mempool.getAccelerations());
       if (accelerations?.length > 0) {
@@ -1072,22 +1018,24 @@ class Blocks {
         this.updateTimerProgress(timer, `saved ${this.currentBlockHeight} to database`);
 
         if (!fastForwarded) {
-          let lastestPriceId;
-          try {
-            lastestPriceId = await PricesRepository.$getLatestPriceId();
-            this.updateTimerProgress(timer, `got latest price id ${this.currentBlockHeight}`);
-          } catch (e) {
-            logger.debug('failed to fetch latest price id from db: ' + (e instanceof Error ? e.message : e));
-          }
-          if (priceUpdater.historyInserted === true && lastestPriceId !== null) {
-            await blocksRepository.$saveBlockPrices([{
-              height: blockExtended.height,
-              priceId: lastestPriceId,
-            }]);
-            this.updateTimerProgress(timer, `saved prices for ${this.currentBlockHeight}`);
-          } else {
-            logger.debug(`Cannot save block price for ${blockExtended.height} because the price updater hasnt completed yet. Trying again in 10 seconds.`, logger.tags.mining);
-            indexer.scheduleSingleTask('blocksPrices', 10000);
+          if (config.FIAT_PRICE.ENABLED) {
+            let lastestPriceId;
+            try {
+              lastestPriceId = await PricesRepository.$getLatestPriceId();
+              this.updateTimerProgress(timer, `got latest price id ${this.currentBlockHeight}`);
+            } catch (e) {
+              logger.debug('failed to fetch latest price id from db: ' + (e instanceof Error ? e.message : e));
+            }
+            if (priceUpdater.historyInserted === true && lastestPriceId !== null) {
+              await blocksRepository.$saveBlockPrices([{
+                height: blockExtended.height,
+                priceId: lastestPriceId,
+              }]);
+              this.updateTimerProgress(timer, `saved prices for ${this.currentBlockHeight}`);
+            } else {
+              logger.debug(`Cannot save block price for ${blockExtended.height} because the price updater hasnt completed yet. Trying again in 10 seconds.`, logger.tags.mining);
+              indexer.scheduleSingleTask('blocksPrices', 10000);
+            }
           }
 
           // Save blocks summary for visualization if it's enabled
@@ -1105,37 +1053,6 @@ class Blocks {
       // start async callbacks
       this.updateTimerProgress(timer, `starting async callbacks for ${this.currentBlockHeight}`);
       const callbackPromises = this.newAsyncBlockCallbacks.map((cb) => cb(blockExtended, txIds, cpfpSummary.transactions));
-
-      if (block.height % 2016 === 0) {
-        if (Common.indexingEnabled()) {
-          let adjustment;
-          if (['liquid', 'liquidtestnet'].includes(config.MEMPOOL.NETWORK)) {
-            adjustment = NaN;
-          } else {
-            adjustment = Math.round(
-              // calcBitsDifference returns +- percentage, +100 returns to positive, /100 returns to ratio.
-              // Instead of actually doing /100, just reduce the multiplier.
-              (calcBitsDifference(this.currentBits, block.bits) + 100) * 10000
-            ) / 1000000; // Remove float point noise
-          }
-
-          await DifficultyAdjustmentsRepository.$saveAdjustments({
-            time: block.timestamp,
-            height: block.height,
-            difficulty: block.difficulty,
-            adjustment,
-          });
-          this.updateTimerProgress(timer, `saved difficulty adjustment for ${this.currentBlockHeight}`);
-        }
-
-        if (['liquid', 'liquidtestnet'].includes(config.MEMPOOL.NETWORK)) {
-          this.previousDifficultyRetarget = NaN;
-        } else {
-          this.previousDifficultyRetarget = calcBitsDifference(this.currentBits, block.bits);
-        }
-        this.lastDifficultyAdjustmentTime = block.timestamp;
-        this.currentBits = block.bits;
-      }
 
       // skip updating the orphan block cache if we've fallen behind the chain tip
       if (this.currentBlockHeight >= blockHeightTip - 2) {
@@ -1204,20 +1121,6 @@ class Blocks {
   private clearTimer(state): void {
     if (state.timer) {
       clearTimeout(state.timer);
-    }
-  }
-
-  /** @asyncUnsafe */
-  private async updateQuarterEpochBlockTime(): Promise<void> {
-    if (this.currentBlockHeight >= 503) {
-      try {
-        const quarterEpochBlockHash = await bitcoinApi.$getBlockHash(this.currentBlockHeight - 503);
-        const quarterEpochBlock = await bitcoinApi.$getBlock(quarterEpochBlockHash);
-        this.quarterEpochBlockTime = quarterEpochBlock?.timestamp;
-      } catch (e) {
-      this.quarterEpochBlockTime = null;
-        logger.warn('failed to update last epoch block time: ' + (e instanceof Error ? e.message : e));
-      }
     }
   }
 
@@ -1298,9 +1201,7 @@ class Blocks {
       }
       this.updateTimerProgress(timer, `connected new best chain from ${forkTail.height} to ${this.currentBlockHeight}`);
 
-      await mining.$indexDifficultyAdjustments();
-      this.updateTimerProgress(timer, `reindexed difficulty adjustments`);
-      logger.info(`Re-indexed ${this.currentBlockHeight - forkTail.height} blocks and summaries. Also re-indexed the last difficulty adjustments. Will re-index latest hashrates in a few seconds.`, logger.tags.mining);
+      logger.info(`Re-indexed ${this.currentBlockHeight - forkTail.height} blocks and summaries. Will re-index latest hashrates in a few seconds.`, logger.tags.mining);
       indexer.reindex();
 
       websocketHandler.handleReorg();
@@ -1325,7 +1226,7 @@ class Blocks {
       block = await (chainTips.isOrphaned(hash) ? bitcoinCoreApi.$getBlock(hash) : bitcoinApi.$getBlock(hash));
     }
 
-    const transactions = await this.$getTransactionsExtended(hash, block.height, block.timestamp, !block.stale, null, false, false, block.stale);
+    const transactions = await this.$getTransactionsExtended(hash, block.height, block.timestamp, config.MEMPOOL.BACKEND !== 'esplora' && !block.stale, null, false, false, block.stale);
     const blockExtended = await this.$getBlockExtended(block, transactions);
     if (block.stale) {
       blockExtended.canonical = await bitcoinApi.$getBlockHash(block.height);
@@ -1612,18 +1513,6 @@ class Blocks {
     } else {
       return null;
     }
-  }
-
-  public getLastDifficultyAdjustmentTime(): number {
-    return this.lastDifficultyAdjustmentTime;
-  }
-
-  public getPreviousDifficultyRetarget(): number {
-    return this.previousDifficultyRetarget;
-  }
-
-  public getQuarterEpochBlockTime(): number | null {
-    return this.quarterEpochBlockTime;
   }
 
   public getCurrentBlockHeight(): number {

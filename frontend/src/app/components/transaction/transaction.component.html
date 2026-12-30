@@ -26,6 +26,7 @@
           [removed]="this.rbfInfo?.mined && !this.tx?.status?.confirmed"
           [cached]="isCached"
         ></app-confirmations>
+        <span *ngIf="immatureCoinbase" class="badge badge-secondary ml-2" i18n="@@bxl.immatureCoinbase">Immature coinbase</span>
       </div>
     </ng-container>
   </div>

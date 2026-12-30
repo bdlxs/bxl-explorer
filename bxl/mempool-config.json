@@ -1,0 +1,42 @@
+{
+  "MEMPOOL": {
+    "NETWORK": "mainnet",
+    "BACKEND": "esplora",
+    "HTTP_PORT": 3391,
+    "INDEXING_BLOCKS_AMOUNT": -1,
+    "BLOCKS_SUMMARIES_INDEXING": true,
+    "AUDIT": false,
+    "AUTOMATIC_POOLS_UPDATE": false,
+    "POOLS_JSON_PATH": "../bxl/pools-v2.json",
+    "STDOUT_LOG_MIN_PRIORITY": "info",
+    "USER_AGENT": "BXL Explorer",
+    "EXTERNAL_ASSETS": [],
+    "RUST_GBT": false
+  },
+  "ESPLORA": {
+    "REST_API_URL": "http://127.0.0.1:3390",
+    "FALLBACK": []
+  },
+  "CORE_RPC": {
+    "HOST": "127.0.0.1",
+    "PORT": 3390,
+    "USERNAME": "bxl",
+    "PASSWORD": ""
+  },
+  "DATABASE": {
+    "ENABLED": true,
+    "HOST": "127.0.0.1",
+    "SOCKET": "",
+    "DATABASE": "bxl_explorer",
+    "USERNAME": "bxl_explorer",
+    "PASSWORD": ""
+  },
+  "STATISTICS": { "ENABLED": true },
+  "SYSLOG": { "ENABLED": false },
+  "FIAT_PRICE": { "ENABLED": false },
+  "LIGHTNING": { "ENABLED": false },
+  "MEMPOOL_SERVICES": { "API": "", "ACCELERATIONS": false },
+  "REPLICATION": { "ENABLED": false },
+  "WALLETS": { "ENABLED": false },
+  "STRATUM": { "ENABLED": false }
+}

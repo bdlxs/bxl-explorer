@@ -131,6 +131,8 @@ li.nav-item {
 
 .navbar-brand {
   position: relative;
+  flex: 0 0 auto;
+  margin-inline-end: 1rem;
 }
 
 .navbar-brand.dual-logos {
@@ -251,10 +253,9 @@ nav {
   display: flex;
 }
 
-.mempool-logo, app-svg-images {
+.navbar-brand app-svg-images {
   align-self: center;
-  width: 140px;
-  height: 35px;
+  width: auto;
 }
 
 .beta {
@@ -312,18 +313,13 @@ nav {
   border-radius: 5px;
 }
 
-main {
-  transition: 0.2s;
-  transition-property: max-width;
+.page-content {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100vh - 65px);
 }
 
-// empty sidenav
-.empty-sidenav {
-  z-index: 1;
-  background-color: transparent;
-  width: 0px;
-  height: calc(100vh - 65px);
-  position: sticky;
-  top: 65px;
-  padding-bottom: 20px;
+main {
+  width: 100%;
+  min-width: 0;
 }

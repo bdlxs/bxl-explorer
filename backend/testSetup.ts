@@ -18,3 +18,8 @@ jest.mock('./src/logger.ts', () => ({
 jest.mock('./src/api/rbf-cache.ts', () => ({}), { virtual: true });
 jest.mock('./src/api/mempool.ts', () => ({}), { virtual: true });
 jest.mock('./src/api/memory-cache.ts', () => ({}), { virtual: true });
+// Unit tests should never start the backend's periodic RPC version polling.
+jest.mock('./src/api/backend-info.ts', () => ({
+  getBackendInfo: () => ({ version: '?', gitCommit: '?' }),
+  getShortCommitHash: () => '?',
+}));

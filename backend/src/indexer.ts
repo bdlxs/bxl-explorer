@@ -202,7 +202,9 @@ class Indexer {
 
       logger.debug(`Running mining indexer`);
 
-      await this.checkAvailableCoreIndexes();
+      if (config.MEMPOOL.BACKEND !== 'esplora') {
+        await this.checkAvailableCoreIndexes();
+      }
 
       const chainValid = await blocks.$generateBlockDatabase();
       if (chainValid === false) {
@@ -212,7 +214,9 @@ class Indexer {
         return;
       }
 
-      void this.runSingleTask('blocksPrices');
+      if (config.FIAT_PRICE.ENABLED) {
+        void this.runSingleTask('blocksPrices');
+      }
       await blocks.$indexCoinbaseAddresses();
       await mining.$indexDifficultyAdjustments();
       await mining.$generateNetworkHashrateHistory();

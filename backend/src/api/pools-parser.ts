@@ -15,7 +15,7 @@ class PoolsParser {
   unknownPool: any = {
     'id': 0,
     'name': 'Unknown',
-    'link': 'https://learnmeabitcoin.com/technical/coinbase-transaction',
+    'link': '',
     'regexes': '[]',
     'addresses': '[]',
     'slug': 'unknown'
@@ -195,20 +195,12 @@ class PoolsParser {
    * @asyncUnsafe
    */
   private async $reindexBlocksForPool(poolId: number): Promise<void> {
-    let firstKnownBlockPool = 130635; // https://mempool.space/block/0000000000000a067d94ff753eec72830f1205ad3a4c216a08a80c832e551a52
-    if (config.MEMPOOL.NETWORK === 'testnet') {
-      firstKnownBlockPool = 21106; // https://mempool.space/testnet/block/0000000070b701a5b6a1b965f6a38e0472e70b2bb31b973e4638dec400877581
-    } else if (['signet', 'testnet4', 'regtest'].includes(config.MEMPOOL.NETWORK)) {
-      firstKnownBlockPool = 0;
-    }
-
     const [blocks]: any[] = await DB.query(`
       SELECT height, hash, coinbase_raw, coinbase_addresses
       FROM blocks
       WHERE pool_id = ?
-      AND height >= ?
       ORDER BY height DESC
-    `, [poolId, firstKnownBlockPool]);
+    `, [poolId]);
 
     let pools: PoolTag[] = [];
     if (config.DATABASE.ENABLED === true) {
@@ -217,13 +209,15 @@ class PoolsParser {
       pools = this.miningPools;
     }
 
+    const unknownPoolId = (await PoolsRepository.$getUnknownPool()).id;
     let changed = 0;
     for (const block of blocks) {
       const addresses = JSON.parse(block.coinbase_addresses) || [];
       const newPool = this.matchBlockMiner(block.coinbase_raw, addresses, pools);
-      if (newPool && newPool.id !== poolId) {
+      const newPoolId = newPool?.id ?? unknownPoolId;
+      if (newPoolId !== poolId) {
         changed++;
-        await BlocksRepository.$savePool(block.hash, newPool.id);
+        await BlocksRepository.$savePool(block.hash, newPoolId);
       }
     }
 

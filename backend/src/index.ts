@@ -17,7 +17,6 @@ import loadingIndicators from './api/loading-indicators';
 import mempool from './api/mempool';
 import elementsParser from './api/liquid/elements-parser';
 import databaseMigration from './api/database-migration';
-import syncAssets from './sync-assets';
 import icons from './api/liquid/icons';
 import { Common } from './api/common';
 import poolsUpdater from './tasks/pools-updater';
@@ -45,7 +44,6 @@ import accelerationApi from './api/services/acceleration';
 import bitcoinCoreRoutes from './api/bitcoin/bitcoin-core.routes';
 import bitcoinSecondClient from './api/bitcoin/bitcoin-second-client';
 import accelerationRoutes from './api/acceleration/acceleration.routes';
-import aboutRoutes from './api/about.routes';
 import mempoolBlocks from './api/mempool-blocks';
 import walletApi from './api/services/wallets';
 import stratumApi from './api/services/stratum';
@@ -162,13 +160,9 @@ class Server {
 
     this.setUpWebsocketHandling();
 
-    await poolsUpdater.updatePoolsJson(); // Needs to be done before loading the disk cache because we sometimes wipe it
-    if (config.DATABASE.ENABLED === true && config.MEMPOOL.ENABLED && ['mainnet', 'testnet', 'signet', 'testnet4', 'regtest'].includes(config.MEMPOOL.NETWORK) && !poolsUpdater.currentSha) {
-      logger.err(`Failed to retreive pools-v2.json sha, cannot run block indexing. Please make sure you've set valid urls in your mempool-config.json::MEMPOOL::POOLS_JSON_URL and mempool-config.json::MEMPOOL::POOLS_JSON_TREE_UR, aborting now`);
-      return process.exit(1);
-    }
+    // Import local pool tags before restoring cached blocks.
+    await poolsUpdater.updatePoolsJson();
 
-    await syncAssets.syncAssets$();
     if (config.DATABASE.ENABLED) {
       /** @asyncUnsafe */
       await mempoolBlocks.updatePools$();
@@ -235,7 +229,6 @@ class Server {
       });
     }
 
-    void poolsUpdater.$startService();
   }
 
   /** @asyncSafe */
@@ -353,7 +346,9 @@ class Server {
     if (config.MEMPOOL.OFFICIAL) {
       bitcoinCoreRoutes.initRoutes(this.app);
     }
-    pricesRoutes.initRoutes(this.app);
+    if (config.FIAT_PRICE.ENABLED) {
+      pricesRoutes.initRoutes(this.app);
+    }
     if (config.STATISTICS.ENABLED && config.DATABASE.ENABLED && config.MEMPOOL.ENABLED) {
       statisticsRoutes.initRoutes(this.app);
     }
@@ -373,9 +368,6 @@ class Server {
     }
     if (config.WALLETS.ENABLED) {
       servicesRoutes.initRoutes(this.app);
-    }
-    if (!config.MEMPOOL.OFFICIAL) {
-      aboutRoutes.initRoutes(this.app);
     }
   }
 

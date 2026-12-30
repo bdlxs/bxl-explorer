@@ -19,7 +19,7 @@
           <div *ngIf="poolStats.pool.regexes.length else nodata" class="data">{{ poolStats.pool.regexes }}</div>
         </div>
         <div class="stat-box">
-          <div class="label" i18n="mining.hashrate">Hashrate</div>
+          <div class="label" i18n="@@bxl.shaHashrate">SHA-256d hashrate</div>
           <div class="data">{{ poolStats.estimatedHashrate | amountShortener : 1 : 'H/s' }}</div>
         </div>
       </div>

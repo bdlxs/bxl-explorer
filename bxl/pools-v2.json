@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "name": "BDLXS",
+    "link": "https://bdl-pool.com",
+    "addresses": [],
+    "tags": ["/BDLXS/", "BDLXS-CPU"]
+  },
+  {
+    "id": 2,
+    "name": "rodb2008.com",
+    "link": "https://rodb2008.com",
+    "addresses": [],
+    "tags": ["/rodb2008\\.com/"]
+  }
+]

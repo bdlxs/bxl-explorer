@@ -150,6 +150,7 @@ export interface SinglePoolStats {
   slug: string;
   avgMatchRate: number;
   avgFeeDelta: number;
+  estimatedHashrate?: number;
 }
 export interface PoolsStats {
   blockCount: number;
@@ -274,6 +275,7 @@ export interface AccelerationPosition extends MempoolPosition {
 }
 
 export interface RewardStats {
+  blockCount: number;
   startBlock: number;
   endBlock: number;
   totalReward: number;

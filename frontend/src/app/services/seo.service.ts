@@ -9,9 +9,8 @@ import { StateService } from '@app/services/state.service';
 })
 export class SeoService {
   network = '';
-  baseTitle = 'mempool';
-  baseDescription = 'Explore the full Bitcoin ecosystem&reg; with The Mempool Open Source Project&reg;.';
-  baseDomain = 'mempool.space';
+  baseTitle = $localize`:@@bxl.name:BXL Explorer`;
+  baseDescription = $localize`:@@bxl.description:Explore BDLXS blocks, transactions, and addresses.`;
 
   canonicalLink: HTMLLinkElement = document.getElementById('canonical') as HTMLLinkElement;
 
@@ -22,15 +21,13 @@ export class SeoService {
     private router: Router,
     private activatedRoute: ActivatedRoute,
   ) {
-    // save original meta tags
-    this.baseDescription = metaService.getTag('name=\'description\'')?.content || this.baseDescription;
-    this.baseTitle = titleService.getTitle()?.split(' - ')?.[0] || this.baseTitle;
-    try {
-      const canonicalUrl = new URL(this.canonicalLink?.href || '');
-      this.baseDomain = canonicalUrl?.host;
-    } catch (e) {
-      // leave as default
+    if (document.documentElement.lang === 'fr') {
+      document.querySelector('link[rel="manifest"]')?.setAttribute('href', '/resources/favicons/site.fr.webmanifest');
     }
+    this.resetTitle();
+    this.resetDescription();
+    this.metaService.updateTag({ property: 'og:site_name', content: this.baseTitle });
+    this.updateCanonical(this.canonicalLink?.ownerDocument.location.pathname);
 
     this.stateService.networkChanged$.subscribe((network) => this.network = network);
     this.router.events.pipe(
@@ -49,8 +46,8 @@ export class SeoService {
 
   setTitle(newTitle: string): void {
     this.titleService.setTitle(newTitle + ' - ' + this.getTitle());
-    this.metaService.updateTag({ property: 'og:title', content: newTitle});
-    this.metaService.updateTag({ name: 'twitter:title', content: newTitle});
+    this.metaService.updateTag({ property: 'og:title', content: this.titleService.getTitle()});
+    this.metaService.updateTag({ name: 'twitter:title', content: this.titleService.getTitle()});
     this.metaService.updateTag({ property: 'og:meta:ready', content: 'ready'});
   }
 
@@ -83,7 +80,7 @@ export class SeoService {
   }
 
   updateCanonical(path) {
-    this.canonicalLink.setAttribute('href', 'https://' + this.baseDomain + path);
+    this.canonicalLink?.setAttribute('href', new URL(path || '/', document.baseURI).href);
   }
 
   getTitle(): string {
@@ -97,7 +94,7 @@ export class SeoService {
       {return this.baseTitle + ' - Liquid Network';}
     if (this.network === 'liquidtestnet')
       {return this.baseTitle + ' - Liquid Testnet';}
-    return this.baseTitle + ' - ' + (this.network ? this.ucfirst(this.network) : 'Bitcoin') + ' Explorer';
+    return this.baseTitle;
   }
 
   getDescription(): string {

@@ -15,13 +15,6 @@ import bitcoinApi from '../bitcoin/bitcoin-api-factory';
 import { IEsploraApi } from '../bitcoin/esplora-api.interface';
 import database from '../../database';
 
-interface DifficultyBlock {
-  timestamp: number,
-  height: number,
-  bits: number,
-  difficulty: number,
-}
-
 class Mining {
   private blocksPriceIndexingRunning = false;
   public lastHashrateIndexingDate: number | null = null;
@@ -141,17 +134,15 @@ class Mining {
     const blockCount: number = await BlocksRepository.$blockCount(null, interval);
     poolsStatistics['blockCount'] = blockCount;
 
-    const totalBlock24h: number = await BlocksRepository.$blockCount(null, '24h');
-    const totalBlock3d: number = await BlocksRepository.$blockCount(null, '3d');
-    const totalBlock1w: number = await BlocksRepository.$blockCount(null, '1w');
-
-    try {
-      poolsStatistics['lastEstimatedHashrate'] = await bitcoinClient.getNetworkHashPs(totalBlock24h);
-      poolsStatistics['lastEstimatedHashrate3d'] = await bitcoinClient.getNetworkHashPs(totalBlock3d);
-      poolsStatistics['lastEstimatedHashrate1w'] = await bitcoinClient.getNetworkHashPs(totalBlock1w);
-    } catch (e) {
-      poolsStatistics['lastEstimatedHashrate'] = 0;
-      logger.debug('Bitcoin Core is not available, using zeroed value for current hashrate', logger.tags.mining);
+    const now = Math.floor(Date.now() / 1000);
+    const day = 86400;
+    const rates = await Promise.all([1, 3, 7].map(days => BlocksRepository.$getSha256dHashrate(now - days * day, now)));
+    [poolsStatistics['lastEstimatedHashrate'], poolsStatistics['lastEstimatedHashrate3d'], poolsStatistics['lastEstimatedHashrate1w']] = rates;
+    const days = { '24h': 1, '3d': 3, '1w': 7 }[interval ?? ''];
+    if (days) {
+      await Promise.all(poolsStats.map(async pool => {
+        pool.estimatedHashrate = await BlocksRepository.$getSha256dHashrate(now - days * day, now, pool.poolId);
+      }));
     }
 
     return poolsStatistics;
@@ -178,12 +169,8 @@ class Mining {
     const avgHealth = await BlocksRepository.$getAvgBlockHealthPerPoolId(pool.id);
     const totalReward = await BlocksRepository.$getTotalRewardForPoolId(pool.id);
 
-    let currentEstimatedHashrate = 0;
-    try {
-      currentEstimatedHashrate = await bitcoinClient.getNetworkHashPs(totalBlock24h);
-    } catch (e) {
-      logger.debug('Bitcoin Core is not available, using zeroed value for current hashrate', logger.tags.mining);
-    }
+    const now = Math.floor(Date.now() / 1000);
+    const estimatedHashrate = await BlocksRepository.$getSha256dHashrate(now - 86400, now, pool.id);
 
     return {
       pool: pool,
@@ -197,7 +184,7 @@ class Mining {
         '24h': blockCount24h / totalBlock24h,
         '1w': blockCount1w / totalBlock1w,
       },
-      estimatedHashrate: currentEstimatedHashrate * (blockCount24h / totalBlock24h),
+      estimatedHashrate,
       reportedHashrate: null,
       avgBlockHealth: avgHealth,
       totalReward: totalReward,
@@ -240,7 +227,7 @@ class Mining {
       const lastMondayMidnight = this.getDateMidnight(lastMonday);
       let toTimestamp = lastMondayMidnight.getTime();
 
-      const totalWeekIndexed = (await BlocksRepository.$blockCount(null, null)) / 1008;
+      const totalWeekIndexed = (await BlocksRepository.$blockCount(null, null)) / 10080;
       let indexedThisRun = 0;
       let totalIndexed = 0;
       let newlyIndexed = 0;
@@ -266,24 +253,15 @@ class Mining {
         if (blockStats.blockCount <= 0) {
           logger.debug(`No block found between ${fromTimestamp / 1000} and ${toTimestamp / 1000}, skipping hashrate indexing for this period`, logger.tags.mining);
         } else {
-          const lastBlockHashrate = await bitcoinClient.getNetworkHashPs(blockStats.blockCount,
-            blockStats.lastBlockHeight);
-
           let pools = await PoolsRepository.$getPoolsInfoBetween(fromTimestamp / 1000, toTimestamp / 1000);
           const totalBlocks = pools.reduce((acc, pool) => acc + pool.blockCount, 0);
           if (totalBlocks > 0) {
-            pools = pools.map((pool: any) => {
-              pool.hashrate = (pool.blockCount / totalBlocks) * lastBlockHashrate;
-              pool.share = (pool.blockCount / totalBlocks);
-              return pool;
-            });
-
             for (const pool of pools) {
               hashrates.push({
                 hashrateTimestamp: toTimestamp / 1000,
-                avgHashrate: pool['hashrate'] ,
+                avgHashrate: await BlocksRepository.$getSha256dHashrate(fromTimestamp / 1000, toTimestamp / 1000, pool.poolId),
                 poolId: pool.poolId,
-                share: pool['share'],
+                share: pool.blockCount / totalBlocks,
                 type: 'weekly',
               });
             }
@@ -355,7 +333,7 @@ class Mining {
       let toTimestamp = Math.round(lastMidnight.getTime());
       const hashrates: any[] = [];
 
-      const totalDayIndexed = (await BlocksRepository.$blockCount(null, null)) / 144;
+      const totalDayIndexed = (await BlocksRepository.$blockCount(null, null)) / 1440;
       let indexedThisRun = 0;
       let totalIndexed = 0;
       let newlyIndexed = 0;
@@ -377,8 +355,7 @@ class Mining {
 
         const blockStats: any = await BlocksRepository.$blockCountBetweenTimestamp(
           null, fromTimestamp / 1000, toTimestamp / 1000);
-        const lastBlockHashrate = blockStats.blockCount === 0 ? 0 : await bitcoinClient.getNetworkHashPs(blockStats.blockCount,
-          blockStats.lastBlockHeight);
+        const lastBlockHashrate = blockStats.blockCount === 0 ? 0 : await BlocksRepository.$getSha256dHashrate(fromTimestamp / 1000, toTimestamp / 1000);
 
         hashrates.push({
           hashrateTimestamp: toTimestamp / 1000,
@@ -415,7 +392,7 @@ class Mining {
       if (config.MEMPOOL.INDEXING_BLOCKS_AMOUNT === -1 && !indexedTimestamp.includes(genesisTimestamp / 1000)) {
         hashrates.push({
           hashrateTimestamp: genesisTimestamp / 1000,
-          avgHashrate: await bitcoinClient.getNetworkHashPs(1, 1),
+          avgHashrate: 0,
           poolId: 0,
           share: 1,
           type: 'daily',
@@ -478,17 +455,20 @@ class Mining {
       return;
     }
 
-    const oldestConsecutiveBlock = this.getOldestConsecutiveBlock(blocks);
-
-    currentBits = oldestConsecutiveBlock.bits;
-    currentDifficulty = oldestConsecutiveBlock.difficulty;
+    const oldestConsecutiveBlock = await BlocksRepository.$getOldestConsecutiveBlock();
+    const first = blocks.find(block => block.height >= oldestConsecutiveBlock.height);
+    if (!first) {
+      return;
+    }
+    currentBits = first.bits;
+    currentDifficulty = first.difficulty;
 
     let totalBlockChecked = 0;
     let timer = new Date().getTime() / 1000;
 
     for (const block of blocks) {
       // skip until the first block after the oldest consecutive block
-      if (block.height <= oldestConsecutiveBlock.height) {
+      if (block.height <= first.height) {
         continue;
       }
 
@@ -697,17 +677,6 @@ class Mining {
     }
   }
 
-
-  // Finds the oldest block in a consecutive chain back from the tip
-  // assumes `blocks` is sorted in ascending height order
-  private getOldestConsecutiveBlock(blocks: DifficultyBlock[]): DifficultyBlock {
-    for (let i = blocks.length - 1; i > 0; i--) {
-      if ((blocks[i].height - blocks[i - 1].height) > 1) {
-        return blocks[i];
-      }
-    }
-    return blocks[0];
-  }
 
   /** @asyncUnsafe */
   private async getGenesisData(): Promise<{timestamp: number, bits: number, difficulty: number}> {

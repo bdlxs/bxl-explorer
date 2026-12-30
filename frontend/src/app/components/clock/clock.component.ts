@@ -1,3 +1,4 @@
+import { blockColors } from '@app/bxl';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Input, OnInit } from '@angular/core';
 import { Observable, Subscription, of, switchMap, tap } from 'rxjs';
 import { StateService } from '@app/services/state.service';
@@ -98,14 +99,15 @@ export class ClockComponent implements OnInit {
   }
 
   getStyleForBlock(block: BlockExtended) {
+    const colors = blockColors(block.height, block.version);
     const greenBackgroundHeight = 100 - (block.weight / this.stateService.env.BLOCK_WEIGHT_UNITS) * 100;
 
     return {
       background: `repeating-linear-gradient(
         var(--secondary),
         var(--secondary) ${greenBackgroundHeight}%,
-        ${this.gradientColors[''][0]} ${Math.max(greenBackgroundHeight, 0)}%,
-        ${this.gradientColors[''][1]} 100%
+        ${colors[0]} ${Math.max(greenBackgroundHeight, 0)}%,
+        ${colors[1]} 100%
       )`,
     };
   }

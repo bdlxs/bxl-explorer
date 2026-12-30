@@ -63,6 +63,9 @@ interface DatabaseBlock {
   stale: boolean;
 }
 
+// BDLXS mainnet consensus::algo: SHA-256d before activation, or algorithm bits all zero.
+const SHA256D_BLOCK = '(height < 10100 OR (version & 3840) = 0)';
+
 const BLOCK_DB_FIELDS = `
   blocks.index_version AS indexVersion,
   blocks.hash AS id,
@@ -352,6 +355,26 @@ class BlocksRepository {
     }
   }
 
+  // The SHA-256d series uses only SHA-256d blocks. RandomX has a separate target.
+  public async $getSha256dHashrate(from: number, to: number, poolId?: number): Promise<number> {
+    const [rows]: any[] = await DB.query(`
+      SELECT SUM(difficulty) AS difficulty
+      FROM blocks
+      WHERE stale = 0 AND height > 0 AND ${SHA256D_BLOCK}
+        AND blockTimestamp >= FROM_UNIXTIME(?) AND blockTimestamp < FROM_UNIXTIME(?)
+        AND (? IS NULL OR pool_id = ?)
+    `, [from, to, poolId ?? null, poolId ?? null]);
+    return to > from ? Number(rows[0]?.difficulty ?? 0) * 2 ** 32 / (to - from) : 0;
+  }
+
+  public async $getLatestSha256dDifficulty(): Promise<number> {
+    const [rows]: any[] = await DB.query(`
+      SELECT difficulty FROM blocks WHERE stale = 0 AND ${SHA256D_BLOCK}
+      ORDER BY height DESC LIMIT 1
+    `);
+    return Number(rows[0]?.difficulty ?? 0);
+  }
+
   /**
    * Get blocks count for a period
    * @asyncSafe
@@ -605,7 +628,7 @@ class BlocksRepository {
    */
   public async $getBlocksDifficulty(): Promise<object[]> {
     try {
-      const [rows]: any[] = await DB.query(`SELECT UNIX_TIMESTAMP(blockTimestamp) as time, height, difficulty, bits FROM blocks WHERE stale = 0 ORDER BY height ASC`);
+      const [rows]: any[] = await DB.query(`SELECT UNIX_TIMESTAMP(blockTimestamp) as time, height, difficulty, bits FROM blocks WHERE stale = 0 AND ${SHA256D_BLOCK} ORDER BY height ASC`);
       return rows;
     } catch (e) {
       logger.err('Cannot get blocks difficulty list from the db. Reason: ' + (e instanceof Error ? e.message : e));
@@ -652,7 +675,7 @@ class BlocksRepository {
     try {
       // We need to use a subquery
       const query = `
-        SELECT MIN(height) as startBlock, MAX(height) as endBlock, SUM(reward) as totalReward, SUM(fees) as totalFee, SUM(tx_count) as totalTx
+        SELECT COUNT(*) as blockCount, MIN(height) as startBlock, MAX(height) as endBlock, SUM(reward) as totalReward, SUM(fees) as totalFee, SUM(tx_count) as totalTx
         FROM
           (SELECT height, reward, fees, tx_count FROM blocks
           WHERE stale = 0
@@ -763,11 +786,8 @@ class BlocksRepository {
       let query = `SELECT
         CAST(AVG(blocks.height) as INT) as avgHeight,
         CAST(AVG(UNIX_TIMESTAMP(blockTimestamp)) as INT) as timestamp,
-        CAST(AVG(fees) as INT) as avgFees,
-        prices.USD
+        CAST(AVG(fees) as INT) as avgFees
         FROM blocks
-        JOIN blocks_prices on blocks_prices.height = blocks.height
-        JOIN prices on prices.id = blocks_prices.price_id
         WHERE stale = 0
       `;
 
@@ -796,11 +816,8 @@ class BlocksRepository {
       let query = `SELECT
         CAST(AVG(blocks.height) as INT) as avgHeight,
         CAST(AVG(UNIX_TIMESTAMP(blockTimestamp)) as INT) as timestamp,
-        CAST(AVG(reward) as INT) as avgRewards,
-        prices.USD
+        CAST(AVG(reward) as INT) as avgRewards
         FROM blocks
-        JOIN blocks_prices on blocks_prices.height = blocks.height
-        JOIN prices on prices.id = blocks_prices.price_id
         WHERE stale = 0
       `;
 

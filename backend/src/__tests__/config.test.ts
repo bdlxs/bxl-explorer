@@ -39,6 +39,7 @@ describe('Mempool Backend Config', () => {
         EXTERNAL_RETRY_INTERVAL: 0,
         USER_AGENT: 'mempool',
         STDOUT_LOG_MIN_PRIORITY: 'debug',
+        POOLS_JSON_PATH: '',
         POOLS_JSON_TREE_URL: 'https://api.github.com/repos/mempool/mining-pools/git/trees/master',
         POOLS_JSON_URL: 'https://raw.githubusercontent.com/mempool/mining-pools/master/pools-v2.json',
         POOLS_UPDATE_DELAY: 604800,
@@ -155,7 +156,7 @@ describe('Mempool Backend Config', () => {
       });
 
       expect(config.FIAT_PRICE).toStrictEqual({
-        ENABLED: true,
+        ENABLED: false,
         PAID: false,
         API_KEY: '',
       });
