@@ -1,10 +1,11 @@
 [
   {
     "id": 1,
-    "name": "BDLXS",
-    "link": "https://bdl-pool.com",
+    "name": "BDLXS (shared tag)",
+    "slug": "bdlxs",
+    "link": "",
     "addresses": [],
-    "tags": ["/BDLXS/", "BDLXS-CPU"]
+    "tags": ["/BDLXS/", "BDLXS-CPU", "/BXL:private/"]
   },
   {
     "id": 2,

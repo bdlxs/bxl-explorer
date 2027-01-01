@@ -10,6 +10,12 @@ import BlocksRepository from '../repositories/BlocksRepository';
 import redisCache from './redis-cache';
 import blocks from './blocks';
 
+// A shared label can change without invalidating existing pool URLs.
+function poolSlug(pool: { name: string; slug?: string }): string {
+  return typeof pool.slug === 'string' && /^[a-z0-9]{1,64}$/.test(pool.slug)
+    ? pool.slug : pool.name.replace(/[^a-z0-9]/gi, '').toLowerCase();
+}
+
 class PoolsParser {
   miningPools: any[] = [];
   unknownPool: any = {
@@ -24,7 +30,7 @@ class PoolsParser {
   public setMiningPools(pools): void {
     for (const pool of pools) {
       pool.regexes = pool.tags;
-      pool.slug = pool.name.replace(/[^a-z0-9]/gi, '').toLowerCase();
+      pool.slug = poolSlug(pool);
       delete(pool.tags);
     }
     this.miningPools = pools;
@@ -78,7 +84,7 @@ class PoolsParser {
       const poolDB = await PoolsRepository.$getPoolByUniqueId(pool.id, false);
       if (!poolDB) {
         // New mining pool
-        const slug = pool.name.replace(/[^a-z0-9]/gi, '').toLowerCase();
+        const slug = poolSlug(pool);
         logger.debug(`Inserting new mining pool ${pool.name}`);
         await PoolsRepository.$insertNewMiningPool(pool, slug);
         reindexUnknown = true;
@@ -86,7 +92,7 @@ class PoolsParser {
       } else {
         if (poolDB.name !== pool.name) {
           // Pool has been renamed
-          const newSlug = pool.name.replace(/[^a-z0-9]/gi, '').toLowerCase();
+          const newSlug = poolSlug(pool);
           logger.warn(`Renaming ${poolDB.name} mining pool to ${pool.name}. Slug has been updated. Maybe you want to make a redirection from 'https://mempool.space/mining/pool/${poolDB.slug}' to 'https://mempool.space/mining/pool/${newSlug}`);
           await PoolsRepository.$renameMiningPool(poolDB.id, newSlug, pool.name);
           clearCache = true;

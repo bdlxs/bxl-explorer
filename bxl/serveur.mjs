@@ -5,6 +5,7 @@ import net from 'node:net';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
 
 const root = fs.realpathSync(process.argv[2]);
 const [port, backend, pont] = [process.argv[3] ?? 3392, process.argv[4] ?? 3391, process.argv[5] ?? 3390].map(Number);
@@ -20,6 +21,21 @@ const files = new Map();
 for (const e of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
   const full = path.join(e.parentPath, e.name), type = TYPES[path.extname(e.name).toLowerCase()];
   if (e.isFile() && type) files.set('/' + path.relative(root, full), { full, type });
+}
+
+for (const asset of ['monitoring.html', 'monitoring.js']) {
+  files.set('/' + asset, { full: fileURLToPath(new URL(asset, import.meta.url)), type: TYPES[path.extname(asset)] });
+}
+
+// Fichier agrégé uniquement. Le répertoire SQLite reste hors de la racine web.
+function monitoring(req, res) {
+  if (!process.env.BXL_MONITOR_FILE) return end(res, 503, 'Monitor disabled');
+  fs.readFile(process.env.BXL_MONITOR_FILE, (err, body) => {
+    if (err) return end(res, 503, 'Monitor unavailable');
+    res.writeHead(200, { ...SAFE, 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store',
+      'Content-Length': body.length });
+    res.end(req.method === 'HEAD' ? undefined : body);
+  });
 }
 
 function page(req, res, name) {
@@ -61,6 +77,7 @@ const server = http.createServer((req, res) => {
   if (name.includes('..') || name.includes('//') || name.includes('\0')) return end(res, 400, 'Bad request');
   if (!name.startsWith('/api/')) {
     if (!read) return end(res, 405, 'Method not allowed');
+    if (name === '/monitoring.json') return monitoring(req, res);
     if (name === '/fr') { res.writeHead(308, { Location: '/fr/', 'Content-Length': 0 }); return res.end(); }
     return page(req, res, name.endsWith('/') ? name + 'index.html' : name);
   }
