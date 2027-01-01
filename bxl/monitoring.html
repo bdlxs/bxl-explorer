@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BDLXS · Surveillance du minage</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0d1726;color:#edf4fd;max-width:1080px;padding:4vw;font:16px/1.5 system-ui,sans-serif}
+header,nav,.facts{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+a,small,dt,footer{color:#a7bdd3}h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;margin:.55em 0}
+h2{font-size:19px;margin:0 0 12px}dt,small,button,th{font-size:14px}dd{font:600 24px system-ui;margin:0}
+section,.facts{background:#15243a;padding:20px;border-radius:12px;margin:18px 0}
+button{color:#e1ebff;background:#1f3554;border:1px solid #486381;padding:9px 16px;border-radius:20px;cursor:pointer}
+button[aria-pressed=true]{color:#10202c;background:#6be1d2;border-color:#6be1d2}strong{color:#6be1d2}
+ul{list-style:none;padding:0}li{margin:6px 0;border-left:3px solid #ffc773;padding:8px 14px;background:#282738;font-size:14px}
+.bad,.critique,.danger{color:#ff998b}.vigilance{color:#ffc773}table{border-collapse:collapse;width:100%;text-align:right}
+td,th{padding:10px 4px;border-top:1px solid #31425a;font-variant-numeric:tabular-nums}th{color:#b6cadd;font-weight:500}
+td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}progress{width:100%;height:8px;display:block;accent-color:#6be1d2}
+footer{font-size:14px} @media(max-width:540px){section{padding:12px}th,td{font-size:12px}dd{font-size:19px}}
+</style>
+<body>
+<header><strong>BDLXS / BXL</strong><a href="/">Explorateur ↗</a></header>
+<h1>Surveillance du minage</h1>
+<p id="time" role="status">Relevé en attente…</p>
+<dl class="facts" id="facts"></dl>
+<nav aria-label="Période"><div><button data-days="1">24 h</button> <button data-days="7">7 jours</button> <button data-days="30">30 jours</button></div><small id="range"></small></nav>
+<ul id="alerts"></ul><div id="tables"></div>
+<footer>Les parts indiquent le travail estimé dans chaque algorithme. Seul SHA-256d compte pour départager les branches de BXL. Un identifiant peut être copié. La colonne « Confirmés » compte les blocs également revendiqués par un domaine configuré. Elle ne prouve ni le contrôle du matériel ni l’indépendance d’un pool. Les blocs sans identité représentent un ensemble de sources possibles. Les seuils de 30, 40 et 50 % s’appliquent à partir de 30 blocs par algorithme. Un dépassement ne prouve pas une attaque.</footer>
+<script src="/monitoring.js"></script>
+</body></html>

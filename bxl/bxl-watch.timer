@@ -1,0 +1,11 @@
+[Unit]
+Description=Relevé de sécurité BXL chaque minute
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=bxl-watch.service
+
+[Install]
+WantedBy=timers.target
